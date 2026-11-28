@@ -117,6 +117,7 @@ fn try_sorted_src_stream_key(
                 is_signs,
                 lang,
                 locale,
+                stream.filename.clone(),
                 lowercased_filename,
             );
 
@@ -151,8 +152,9 @@ fn sorted_into_items(
             i_stream,
             src_num: num,
             is_first_entry,
+            filename: sort_key.filename,
             lowercased_filename: sort_key.lowercased_filename,
-            font_filename: None,
+            is_font_file: false,
         })
     }
 
@@ -232,6 +234,7 @@ pub(crate) struct OrderSortKey {
     forced: u8,
     is_signs: bool,
     lang: u8,
+    filename: Option<String>,
     lowercased_filename: Option<String>,
 }
 
@@ -244,6 +247,7 @@ impl OrderSortKey {
         is_signs: bool,
         lang: &Lang,
         locale: LangCode,
+        filename: Option<String>,
         lowercased_filename: Option<String>,
     ) -> Self {
         let cfg_value = cfg_value.unwrap_or(255);
@@ -271,6 +275,7 @@ impl OrderSortKey {
             forced,
             is_signs,
             lang,
+            filename,
             lowercased_filename,
         }
     }

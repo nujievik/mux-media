@@ -1,5 +1,5 @@
 use super::*;
-use crate::{Config, Extension, MediaInfo, Result, StreamType, display};
+use crate::{Config, Extension, FxHashSet, MediaInfo, Result, StreamType, display};
 use std::fs::{self, File};
 use std::io::{BufReader, BufWriter, ErrorKind, Write};
 use subtitle_lines::ass::line::{AssLine, FontName};
@@ -14,20 +14,31 @@ impl StreamsOrder {
             return Ok(self);
         }
 
-        let mut attach_filenames = self.attach_filenames;
+        let mut external_filenames = FxHashSet::default();
         let mut fonts = Vec::with_capacity(mi.cfg.input.fonts.len());
 
-        push_external_fonts(mi.cfg, &mut attach_filenames, &mut fonts);
+        push_external_fonts(mi.cfg, &mut external_filenames, &mut fonts);
+
+        let internal_filenames_to_remove = external_filenames
+            .drain()
+            .filter_map(|f| {
+                if self.attach_filenames.contains(&f) {
+                    Some(f)
+                } else {
+                    self.attach_filenames.insert(f);
+                    None
+                }
+            })
+            .collect();
 
         if *mi.cfg.auto_flags.extract_fonts {
-            push_ass_fonts(mi, &mut self.items, &mut attach_filenames, &mut fonts)?;
+            push_ass_fonts(mi, &mut self.items, &mut self.attach_filenames, &mut fonts)?;
         }
 
         if mi.cfg.is_save_fonts() {
-            recalculate_items(&mut self.items, fonts);
+            recalculate_items(&mut self, internal_filenames_to_remove, fonts);
         }
 
-        self.attach_filenames = attach_filenames;
         Ok(self)
     }
 }
@@ -79,12 +90,16 @@ fn push_ass_fonts(
     Ok(())
 }
 
-fn recalculate_items(items: &mut Vec<StreamsOrderItem>, add_fonts: Vec<(PathBuf, String, String)>) {
+fn recalculate_items(
+    order: &mut StreamsOrder,
+    internal_filenames_to_remove: FxHashSet<String>,
+    add_fonts: Vec<(PathBuf, String, String)>,
+) {
     let mut not_attached_srcs_count = 0usize;
     let mut max_old_src_num = 0usize;
     let mut pos_first_attach = None;
 
-    for (i, item) in items.iter().enumerate() {
+    for (i, item) in order.iter().enumerate() {
         max_old_src_num = max_old_src_num.max(item.src_num);
         if pos_first_attach.is_none() {
             if item.ty.is_attached() {
@@ -99,15 +114,23 @@ fn recalculate_items(items: &mut Vec<StreamsOrderItem>, add_fonts: Vec<(PathBuf,
     let mut tail: Vec<StreamsOrderItem> = Vec::new();
 
     if let Some(i) = pos_first_attach {
-        for item in items.drain(i..) {
+        for item in order.items.drain(i..) {
             match item.ty {
-                StreamType::AttachedFont => fonts.push(item),
+                StreamType::AttachedFont => {
+                    if !item
+                        .filename
+                        .as_ref()
+                        .is_some_and(|n| internal_filenames_to_remove.contains(n))
+                    {
+                        fonts.push(item);
+                    }
+                }
                 _ => tail.push(item),
             }
         }
     }
 
-    for (key, font_filename, lowercased_filename) in add_fonts {
+    for (key, filename, lowercased_filename) in add_fonts {
         fonts.push(StreamsOrderItem {
             ty: StreamType::AttachedFont,
             is_signs: false,
@@ -117,8 +140,9 @@ fn recalculate_items(items: &mut Vec<StreamsOrderItem>, add_fonts: Vec<(PathBuf,
             i_stream: 0,
             src_num: usize::MAX,
             is_first_entry: true,
+            filename: Some(filename),
             lowercased_filename: Some(lowercased_filename),
-            font_filename: Some(font_filename),
+            is_font_file: true,
         });
     }
 
@@ -146,7 +170,7 @@ fn recalculate_items(items: &mut Vec<StreamsOrderItem>, add_fonts: Vec<(PathBuf,
             item.is_first_entry = true;
             next_src_num += 1;
         }
-        items.push(item);
+        order.items.push(item);
     }
 }
 

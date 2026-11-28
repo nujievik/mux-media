@@ -34,7 +34,7 @@ pub(super) fn write_header(
     let mut lang_default_audio: Option<(bool, Lang)> = None;
 
     for ord in order.iter() {
-        if let Some(filename) = ord.font_filename.as_ref() {
+        if let Some(filename) = ord.get_font_file_filename() {
             icontexts.push(None);
             encoders.push(None);
             push_err_warn(

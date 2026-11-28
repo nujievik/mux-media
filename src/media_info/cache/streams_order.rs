@@ -315,10 +315,9 @@ pub struct StreamsOrderItem {
     /// Whether this is the first occurrence of the src in the [`StreamsOrder`].
     pub is_first_entry: bool,
 
+    filename: Option<String>,
     lowercased_filename: Option<String>,
-
-    // is Some only if src is external font (.OTF or .TTF)
-    pub(crate) font_filename: Option<String>,
+    pub(crate) is_font_file: bool,
 }
 
 deref_struct!(StreamsOrder, Vec<StreamsOrderItem>, items);
@@ -335,6 +334,13 @@ impl StreamsOrderItem {
         match self.src.as_ref() {
             Some(p) => p,
             None => self.key.as_path(),
+        }
+    }
+
+    pub(crate) fn get_font_file_filename(&self) -> Option<&str> {
+        match self.filename.as_ref() {
+            Some(n) if self.is_font_file => Some(n),
+            _ => None,
         }
     }
 }
