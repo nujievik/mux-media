@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [0.21.6] - 2026-11-29
+
+### Changed
+- Order for resolving font name conflicts: external > internal > ASS fonts.
+
+### Fixed
+- Remove extracted ASS font file while extract fails to prevent take this font next.
+
+
 ## [0.21.5] - 2026-11-26
 
 ### Added
