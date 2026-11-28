@@ -1,5 +1,6 @@
 use super::*;
-use crate::{Config, Extension, FxHashSet, MediaInfo, Result, StreamType, display};
+use crate::{Config, Extension, FxHashSet, MediaInfo, Msg, Result, StreamType, display};
+use log::{debug, warn};
 use std::fs::{self, File};
 use std::io::{BufReader, BufWriter, ErrorKind, Write};
 use subtitle_lines::ass::line::{AssLine, FontName};
@@ -60,6 +61,7 @@ fn push_external_fonts(
     }
 }
 
+// TODO: extract ass subtitles in separate method to next check encodings and fonts
 fn push_ass_fonts(
     mi: &mut MediaInfo,
     items: &mut [StreamsOrderItem],
@@ -72,18 +74,39 @@ fn push_ass_fonts(
     });
 
     for item in ass_iter {
+        debug!(
+            "{} '{}'...",
+            Msg::ExtractingFontsFromSubtitles,
+            display(item.src())
+        );
+
         match ExtractAssFonts::new(mi, attach_filenames, fonts, item).and_then(|ext| ext.extract())
         {
-            Ok(Some(path)) => item.src = Some(path),
-            Ok(None) => continue,
-            Err(e) if mi.cfg.exit_on_err => return Err(e),
-            Err(e) => {
-                log::warn!(
-                    "fail extract fonts from '{}': {}. Copying subs 'as is'",
+            Ok(Some(path)) => {
+                debug!(
+                    "{} '{}'\n{}: {}",
+                    Msg::SuccessfullyExtractedFontsFromSubtitles,
                     display(item.src()),
-                    e
+                    Msg::CleanedSubtitles,
+                    display(&path),
                 );
+                item.src = Some(path);
             }
+            Ok(None) => debug!(
+                "{} '{}'. {}",
+                Msg::NoFoundFontsInSubtitles,
+                display(item.src()),
+                Msg::CopyAsIs,
+            ),
+
+            Err(e) if mi.cfg.exit_on_err => return Err(e),
+            Err(e) => warn!(
+                "{} '{}': {}. {}",
+                Msg::FailExtractFontsFromSubtitles,
+                display(item.src()),
+                e,
+                Msg::CopyAsIs,
+            ),
         }
     }
 

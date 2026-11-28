@@ -2,7 +2,7 @@ macro_rules! impl_msg_as_str {
     ($fn:ident, $( $enum_var:ident => $text:expr ),* $(,)?) => {
         impl $crate::Msg {
             #[inline(always)]
-            pub(crate) fn $fn(self) -> &'static str {
+            pub const fn $fn(self) -> &'static str {
                 #[allow(deprecated)]
                 match self {
                     $( Self::$enum_var => $text ),*
@@ -110,16 +110,27 @@ pub enum Msg {
 
     ForMoreInformationTry,
 
+    #[deprecated]
     WritingExternalFontsToTempFile,
+    #[deprecated]
     ExternalFontsSuccessfullyWritten,
+    #[deprecated]
     FailWriteExternalFonts,
 
+    ExtractingSubtitlesStreamToCheckEncoding,
     ConvertingSubtitlesEncoding,
     Stream,
     SuccessfullyConvertedSubtitles,
+    To,
     FailConvertSubtitlesEncoding,
     CopyAsIs,
     UnsupportedSubtitlesFormat,
+
+    ExtractingFontsFromSubtitles,
+    SuccessfullyExtractedFontsFromSubtitles,
+    CleanedSubtitles,
+    NoFoundFontsInSubtitles,
+    FailExtractFontsFromSubtitles,
 
     MuxingTo,
     MuxingFiles,

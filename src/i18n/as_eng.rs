@@ -89,12 +89,20 @@ impl_msg_as_str!(
     ExternalFontsSuccessfullyWritten => "external fonts successfully written",
     FailWriteExternalFonts => "fail write external fonts",
 
+    ExtractingSubtitlesStreamToCheckEncoding => "Extracting subtitles stream to check encoding",
     ConvertingSubtitlesEncoding => "converting subtitles encoding",
     Stream => "stream",
     SuccessfullyConvertedSubtitles => "successfully converted subtitles",
+    To => "to",
     FailConvertSubtitlesEncoding => "fail convert subtitles encoding",
     CopyAsIs => "Copy as is",
     UnsupportedSubtitlesFormat => "unsupported subtitles format",
+
+    ExtractingFontsFromSubtitles => "extracting fonts from subtitles",
+    SuccessfullyExtractedFontsFromSubtitles => "successfully extracted fonts from subtitles",
+    CleanedSubtitles => "cleaned subtitles",
+    NoFoundFontsInSubtitles => "no found fonts in subtitles",
+    FailExtractFontsFromSubtitles => "fail extract fonts from subtitles",
 
     MuxingTo => "Muxing to",
     MuxingFiles => "muxing files",

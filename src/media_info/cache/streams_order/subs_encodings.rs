@@ -154,11 +154,13 @@ fn convert_text_file(
     rw_file(src, enc, &dest)?;
 
     debug!(
-        "{} '{}' {} {}",
+        "{} '{}' {} {}\n{} '{}'",
         Msg::SuccessfullyConvertedSubtitles,
         display(&item.key),
         Msg::Stream,
         item.key_i_stream,
+        Msg::To,
+        display(&dest),
     );
     Ok(Some(dest))
 }
@@ -180,6 +182,14 @@ fn extract_subs(
     enc: Option<&'static Encoding>,
     sub_ty: SubType,
 ) -> Result<Option<PathBuf>> {
+    debug!(
+        "{} '{}' {} {}",
+        Msg::ExtractingSubtitlesStreamToCheckEncoding,
+        display(&item.key),
+        Msg::Stream,
+        item.key_i_stream
+    );
+
     let extracted_path = temp_path(mi, item, sub_ty, "extracted-subs");
 
     if enc.is_none() {

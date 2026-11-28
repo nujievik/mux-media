@@ -89,12 +89,20 @@ impl_msg_as_str!(
     ExternalFontsSuccessfullyWritten => "внешние шрифты успешно записаны",
     FailWriteExternalFonts => "ошибка записи внешних субтитров",
 
+    ExtractingSubtitlesStreamToCheckEncoding => "извлечение потока субтитров для проверки кодировки",
     ConvertingSubtitlesEncoding => "конвертация кодировки субтитров",
     Stream => "поток",
     SuccessfullyConvertedSubtitles => "субтитры успешно конвертированы",
+    To => "в",
     FailConvertSubtitlesEncoding => "ошибка конвертации кодировки субтитров",
     CopyAsIs => "Копирование как есть",
     UnsupportedSubtitlesFormat => "неподдерживаемый формат субтитров",
+
+    ExtractingFontsFromSubtitles => "извлечение шрифтов из субтитров",
+    SuccessfullyExtractedFontsFromSubtitles => "шрифты из субтитров успешно извлечены",
+    CleanedSubtitles => "очищенные субтитры",
+    NoFoundFontsInSubtitles => "не найдены шрифты в субтитрах",
+    FailExtractFontsFromSubtitles => "ошибка извлечения шрифтов из субтитров",
 
     MuxingTo => "Муксирование в",
     MuxingFiles => "муксирование файлов",
