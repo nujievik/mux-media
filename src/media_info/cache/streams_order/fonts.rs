@@ -229,7 +229,15 @@ impl ExtractAssFonts<'_> {
             };
             let mut writer = BufWriter::new(file);
 
-            name = self.decode_font(&mut writer)?;
+            match self.decode_font(&mut writer) {
+                Ok(n) => name = n,
+                Err(err) => {
+                    drop(writer);
+                    let _ = fs::remove_file(&path);
+                    return Err(err);
+                }
+            }
+
             writer.flush()?;
             self.extracted_fonts
                 .push((path, fontname, lowercased_filename));
