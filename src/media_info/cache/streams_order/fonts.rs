@@ -47,7 +47,7 @@ impl StreamsOrder {
 fn push_external_fonts(
     cfg: &Config,
     attach_filenames: &mut FxHashSet<String>,
-    fonts: &mut Vec<(PathBuf, String, String)>,
+    fonts: &mut Vec<(PathBuf, String)>,
 ) {
     for f in cfg.input.iter_fonts() {
         let Some(fname) = f.file_name().and_then(|n| n.to_str()) else {
@@ -56,7 +56,7 @@ fn push_external_fonts(
 
         if !attach_filenames.contains(fname) {
             attach_filenames.insert(fname.into());
-            fonts.push((f.into(), fname.into(), fname.to_lowercase()));
+            fonts.push((f.into(), fname.into()));
         }
     }
 }
@@ -66,7 +66,7 @@ fn push_ass_fonts(
     mi: &mut MediaInfo,
     items: &mut [StreamsOrderItem],
     attach_filenames: &mut FxHashSet<String>,
-    fonts: &mut Vec<(PathBuf, String, String)>,
+    fonts: &mut Vec<(PathBuf, String)>,
 ) -> Result<()> {
     let ass_iter = items.into_iter().filter(|x| x.is_first_entry).filter(|x| {
         Extension::from_path(x.src())
@@ -116,7 +116,7 @@ fn push_ass_fonts(
 fn recalculate_items(
     order: &mut StreamsOrder,
     internal_filenames_to_remove: FxHashSet<String>,
-    add_fonts: Vec<(PathBuf, String, String)>,
+    add_fonts: Vec<(PathBuf, String)>,
 ) {
     let mut not_attached_srcs_count = 0usize;
     let mut max_old_src_num = 0usize;
@@ -153,7 +153,7 @@ fn recalculate_items(
         }
     }
 
-    for (key, filename, lowercased_filename) in add_fonts {
+    for (key, filename) in add_fonts {
         fonts.push(StreamsOrderItem {
             ty: StreamType::AttachedFont,
             is_signs: false,
@@ -163,8 +163,8 @@ fn recalculate_items(
             i_stream: 0,
             src_num: usize::MAX,
             is_first_entry: true,
+            lowercased_filename: Some(filename.to_lowercase()),
             filename: Some(filename),
-            lowercased_filename: Some(lowercased_filename),
             is_font_file: true,
         });
     }
@@ -203,7 +203,7 @@ struct ExtractAssFonts<'a> {
     src_lines: AssLines<'static, BufReader<File>>,
     attach_filenames: &'a mut FxHashSet<String>,
 
-    extracted_fonts: &'a mut Vec<(PathBuf, String, String)>,
+    extracted_fonts: &'a mut Vec<(PathBuf, String)>,
     out_ass_path: PathBuf,
     out_ass: BufWriter<File>,
 
@@ -215,7 +215,7 @@ impl ExtractAssFonts<'_> {
     fn new<'a>(
         mi: &MediaInfo<'a>,
         attach_filenames: &'a mut FxHashSet<String>,
-        extracted_fonts: &'a mut Vec<(PathBuf, String, String)>,
+        extracted_fonts: &'a mut Vec<(PathBuf, String)>,
         item: &StreamsOrderItem,
     ) -> Result<ExtractAssFonts<'a>> {
         let src_lines = AssLines::open_file(item.src())?;
@@ -253,13 +253,11 @@ impl ExtractAssFonts<'_> {
                 continue;
             }
 
-            self.attach_filenames.insert(fontname.clone());
             let path = self
                 .cfg
                 .output
                 .temp_dir()
                 .join(format!("{}-{}", self.job, &fontname));
-            let lowercased_filename = fontname.to_lowercase();
 
             let file = match fs::OpenOptions::new()
                 .write(true)
@@ -268,8 +266,7 @@ impl ExtractAssFonts<'_> {
             {
                 Ok(f) => f,
                 Err(err) if matches!(err.kind(), ErrorKind::AlreadyExists) => {
-                    self.extracted_fonts
-                        .push((path, fontname, lowercased_filename));
+                    self.push_extracted_font(path, fontname);
                     continue;
                 }
                 Err(err) => return Err(err.into()),
@@ -286,12 +283,16 @@ impl ExtractAssFonts<'_> {
             }
 
             writer.flush()?;
-            self.extracted_fonts
-                .push((path, fontname, lowercased_filename));
+            self.push_extracted_font(path, fontname);
         }
 
         self.write_remainder()?;
         Ok(Some(self.out_ass_path))
+    }
+
+    fn push_extracted_font(&mut self, path: PathBuf, fontname: String) {
+        self.attach_filenames.insert(fontname.clone());
+        self.extracted_fonts.push((path, fontname));
     }
 
     fn write_remainder(&mut self) -> Result<()> {
