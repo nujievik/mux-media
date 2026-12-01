@@ -44,6 +44,7 @@ impl StreamsOrder {
         Ok(StreamsOrder {
             items: sorted_into_items(sources, sorted_src_stream_key),
             attach_filenames,
+            text_subs: Default::default(),
         })
     }
 

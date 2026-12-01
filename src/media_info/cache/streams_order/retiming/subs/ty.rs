@@ -1,3 +1,4 @@
+use crate::ffmpeg::codec::id::Id;
 use crate::media_info::MarkMediaInfoStreams;
 use crate::{CodecId, Extension, MediaInfo, display};
 use std::path::Path;
@@ -24,9 +25,17 @@ impl SubType {
         }
     }
 
-    pub fn get_from_codec_id(mi: &MediaInfo, src: &Path, i_stream: usize) -> Option<SubType> {
-        use crate::ffmpeg::codec::id::Id;
+    pub fn get_from_codec(codec: &CodecId) -> Option<SubType> {
+        let ty = match codec.0 {
+            Id::ASS | Id::SSA => SubType::Ssa,
+            Id::SRT | Id::SUBRIP => SubType::Srt,
+            Id::WEBVTT => SubType::Vtt,
+            _ => return None,
+        };
+        Some(ty)
+    }
 
+    pub fn get_from_codec_id(mi: &MediaInfo, src: &Path, i_stream: usize) -> Option<SubType> {
         let c = *mi
             .immut(MarkMediaInfoStreams, src)
             .map(|xs| &xs[i_stream].codec)

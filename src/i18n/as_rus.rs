@@ -89,6 +89,10 @@ impl_msg_as_str!(
     ExternalFontsSuccessfullyWritten => "внешние шрифты успешно записаны",
     FailWriteExternalFonts => "ошибка записи внешних субтитров",
 
+    ExtractingSubtitles => "извлечение субтитров",
+    SuccessfullyExtractedSubtitles => "субтитры успешно извлечены",
+    FailExtractSubtitles => "ошибка извлечения субтитров",
+
     ExtractingSubtitlesStreamToCheckEncoding => "извлечение потока субтитров для проверки кодировки",
     ConvertingSubtitlesEncoding => "конвертация кодировки субтитров",
     Stream => "поток",

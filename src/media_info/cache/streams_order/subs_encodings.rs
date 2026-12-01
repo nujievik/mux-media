@@ -1,7 +1,6 @@
-use super::retiming::subs::{self, ty::SubType};
-use super::{StreamsOrder, StreamsOrderItem};
+use super::retiming::subs::ty::SubType;
+use super::{StreamsOrder, StreamsOrderItem, TextSubs, subs_temp_path};
 use crate::config::MarkConfigSubsEncodings;
-use crate::ffmpeg::{codec::id::Id, format};
 use crate::media_info::MarkMediaInfoStreams;
 use crate::{CharEncoding, MediaInfo, Msg, Result, display};
 use encoding_rs::Encoding;
@@ -38,7 +37,7 @@ impl StreamsOrder {
         let mut max_num_add = 0usize;
         let mut max_num = 0usize;
 
-        for item in self.iter_mut() {
+        for item in self.items.iter_mut() {
             let old_src_num = item.src_num;
 
             match num_adds[old_src_num] {
@@ -57,7 +56,7 @@ impl StreamsOrder {
                 continue;
             }
 
-            match convert_item(mi, item) {
+            match convert_item(&mut self.text_subs, mi, item) {
                 Ok(Some(converted_src)) => {
                     item.src = Some(converted_src);
                     item.i_stream = 0;
@@ -78,7 +77,11 @@ impl StreamsOrder {
     }
 }
 
-fn convert_item(mi: &mut MediaInfo, item: &StreamsOrderItem) -> Result<Option<PathBuf>> {
+fn convert_item(
+    text_subs: &mut TextSubs,
+    mi: &mut MediaInfo,
+    item: &StreamsOrderItem,
+) -> Result<Option<PathBuf>> {
     let cfg = mi.cfg;
     let path_configs = mi.path_configs(&item.key);
     let stream = &mi.try_get(MarkMediaInfoStreams, &item.key)?[item.key_i_stream];
@@ -94,35 +97,16 @@ fn convert_item(mi: &mut MediaInfo, item: &StreamsOrderItem) -> Result<Option<Pa
         _ => (),
     }
 
-    if let Some(sub_ty) = SubType::new_from_path(&item.key) {
-        return convert_text_file(mi, item, &item.key, None, sub_ty);
-    }
-
-    let sub_ty = match SubType::get_from_codec_id(mi, &item.key, item.key_i_stream) {
-        Some(ty) => ty,
-        None => {
-            warn_fail_convert!(item, Msg::UnsupportedSubtitlesFormat.as_str_localized());
-            return Ok(None);
-        }
+    let Some(src) = text_subs.extract(mi, item)? else {
+        warn_fail_convert!(item, msg!(UnsupportedSubtitlesFormat));
+        return Ok(None);
+    };
+    let Some(sub_ty) = SubType::new_from_path(src) else {
+        warn_fail_convert!(item, msg!(UnsupportedSubtitlesFormat));
+        return Ok(None);
     };
 
-    let extracted_path = match extract_subs(mi, item, enc, sub_ty)? {
-        Some(p) => p,
-        None => return Ok(None),
-    };
-
-    convert_text_file(mi, item, &extracted_path, enc, sub_ty)
-}
-
-fn temp_path(mi: &MediaInfo, item: &StreamsOrderItem, sub_ty: SubType, pname: &str) -> PathBuf {
-    mi.cfg.output.temp_dir().join(format!(
-        "{}-{}-{}-{}.{}",
-        mi.job,
-        pname,
-        item.src_num,
-        item.key_i_stream,
-        sub_ty.as_ext()
-    ))
+    convert_text_file(mi, item, src, enc, sub_ty)
 }
 
 fn convert_text_file(
@@ -149,12 +133,18 @@ fn convert_text_file(
         item.key_i_stream,
     );
 
-    let dest = temp_path(mi, item, sub_ty, "converted-subs");
+    let dest = subs_temp_path(
+        mi,
+        item.src_num,
+        item.key_i_stream,
+        sub_ty,
+        "converted-subs",
+    );
 
     rw_file(src, enc, &dest)?;
 
     debug!(
-        "{} '{}' {} {}\n{} '{}'",
+        "{} '{}' {} {} {} '{}'",
         Msg::SuccessfullyConvertedSubtitles,
         display(&item.key),
         Msg::Stream,
@@ -173,67 +163,5 @@ fn rw_file(src: &Path, enc: &'static Encoding, dest: &Path) -> Result<()> {
         .build(src);
 
     io::copy(&mut src, &mut dest)?;
-    Ok(())
-}
-
-fn extract_subs(
-    mi: &mut MediaInfo,
-    item: &StreamsOrderItem,
-    enc: Option<&'static Encoding>,
-    sub_ty: SubType,
-) -> Result<Option<PathBuf>> {
-    debug!(
-        "{} '{}' {} {}",
-        Msg::ExtractingSubtitlesStreamToCheckEncoding,
-        display(&item.key),
-        Msg::Stream,
-        item.key_i_stream
-    );
-
-    let extracted_path = temp_path(mi, item, sub_ty, "extracted-subs");
-
-    if enc.is_none() {
-        try_extract_some_packets(&item.key, item.key_i_stream, &extracted_path)?;
-        match CharEncoding::detect_text_file(&extracted_path, mi.buffer_mut()) {
-            CharEncoding::NotUtf8Compatible(_) => (),
-            _ => return Ok(None),
-        }
-    }
-
-    subs::try_extract(&item.key, item.key_i_stream, sub_ty, &extracted_path)?;
-    Ok(Some(extracted_path))
-}
-
-fn try_extract_some_packets(src: &Path, i_stream: usize, dest: &Path) -> Result<()> {
-    let mut ictx = format::input(src)?;
-    let ist = ictx
-        .stream(i_stream)
-        .ok_or_else(|| err!("invalid stream index"))?;
-
-    let mut octx = format::output(dest)?;
-    let ost_index = {
-        let mut ost = octx.add_stream(Id::None)?;
-        ost.set_parameters(ist.parameters());
-        ost.index()
-    };
-
-    octx.write_header()?;
-
-    const MAX_PACKETS: u8 = 200;
-    let mut cnt = 0;
-
-    for (stream, mut packet) in ictx.packets() {
-        if stream.index() != i_stream {
-            continue;
-        }
-        packet.set_stream(ost_index);
-        packet.write(&mut octx)?;
-        cnt += 1;
-        if cnt == MAX_PACKETS {
-            break;
-        }
-    }
-
-    octx.write_trailer()?;
     Ok(())
 }

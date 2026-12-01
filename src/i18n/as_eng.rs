@@ -89,6 +89,10 @@ impl_msg_as_str!(
     ExternalFontsSuccessfullyWritten => "external fonts successfully written",
     FailWriteExternalFonts => "fail write external fonts",
 
+    ExtractingSubtitles => "extracting subtitles",
+    SuccessfullyExtractedSubtitles => "successfully extracted subtitles",
+    FailExtractSubtitles => "fail extract subtitles",
+
     ExtractingSubtitlesStreamToCheckEncoding => "Extracting subtitles stream to check encoding",
     ConvertingSubtitlesEncoding => "converting subtitles encoding",
     Stream => "stream",

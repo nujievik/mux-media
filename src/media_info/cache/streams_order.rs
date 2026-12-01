@@ -2,9 +2,12 @@ mod fonts;
 mod new;
 mod retiming;
 mod subs_encodings;
+mod text_subs;
 
-use crate::{ArcPathBuf, FxHashSet, StreamType};
+use crate::{ArcPathBuf, FxHashSet, MediaInfo, StreamType};
+use retiming::subs::ty::SubType;
 use std::path::{Path, PathBuf};
+use text_subs::TextSubs;
 
 /// A sorted order of streams.
 ///
@@ -277,10 +280,12 @@ use std::path::{Path, PathBuf};
 ///     assert_eq!(&o[0].src(), &first);
 ///     assert_eq!(&o[1].src(), &second);
 ///     ```
+// TODO: unpub methods and item fields
 #[derive(Clone, Debug)]
 pub struct StreamsOrder {
     items: Vec<StreamsOrderItem>,
     attach_filenames: FxHashSet<String>,
+    text_subs: TextSubs,
 }
 
 /// A [`StreamsOrder`] item.
@@ -343,4 +348,21 @@ impl StreamsOrderItem {
             _ => None,
         }
     }
+}
+
+fn subs_temp_path(
+    mi: &MediaInfo,
+    src_num: usize,
+    key_i_stream: usize,
+    sub_type: SubType,
+    pname: &str,
+) -> PathBuf {
+    mi.cfg.output.temp_dir().join(format!(
+        "{}-{}-{}-{}.{}",
+        mi.job,
+        pname,
+        src_num,
+        key_i_stream,
+        sub_type.as_ext()
+    ))
 }

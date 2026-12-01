@@ -1,5 +1,5 @@
-use super::*;
-use crate::{Config, Extension, FxHashSet, MediaInfo, Msg, Result, StreamType, display};
+use super::{retiming::subs::ty::SubType, *};
+use crate::{Config, FxHashSet, MediaInfo, Msg, Result, StreamType, display};
 use log::{debug, warn};
 use std::fs::{self, File};
 use std::io::{BufReader, BufWriter, ErrorKind, Write};
@@ -9,7 +9,7 @@ use subtitle_lines::{AssLines, FromBytes, StreamingIterator};
 impl StreamsOrder {
     pub(crate) fn extract_ass_fonts_and_add_external_fonts(
         mut self,
-        mi: &mut MediaInfo,
+        mi: &MediaInfo,
     ) -> Result<StreamsOrder> {
         if !*mi.cfg.auto_flags.extract_fonts && !mi.cfg.is_save_fonts() {
             return Ok(self);
@@ -33,7 +33,7 @@ impl StreamsOrder {
             .collect();
 
         if *mi.cfg.auto_flags.extract_fonts {
-            push_ass_fonts(mi, &mut self.items, &mut self.attach_filenames, &mut fonts)?;
+            push_ass_fonts(&mut self, mi, &mut fonts)?;
         }
 
         if mi.cfg.is_save_fonts() {
@@ -61,32 +61,41 @@ fn push_external_fonts(
     }
 }
 
-// TODO: extract ass subtitles in separate method to next check encodings and fonts
 fn push_ass_fonts(
-    mi: &mut MediaInfo,
-    items: &mut [StreamsOrderItem],
-    attach_filenames: &mut FxHashSet<String>,
+    order: &mut StreamsOrder,
+    mi: &MediaInfo,
     fonts: &mut Vec<(PathBuf, String)>,
 ) -> Result<()> {
-    let ass_iter = items.into_iter().filter(|x| x.is_first_entry).filter(|x| {
-        Extension::from_path(x.src())
-            .is_some_and(|ext| matches!(ext, Extension::Ass | Extension::Ssa))
-    });
+    for item in &mut order.items {
+        let Some(src) = order.text_subs.extract(mi, item)? else {
+            continue;
+        };
+        if !SubType::new_from_path(src).is_some_and(|ty| matches!(ty, SubType::Ssa)) {
+            continue;
+        }
 
-    for item in ass_iter {
         debug!(
             "{} '{}'...",
             Msg::ExtractingFontsFromSubtitles,
-            display(item.src())
+            display(src)
         );
 
-        match ExtractAssFonts::new(mi, attach_filenames, fonts, item).and_then(|ext| ext.extract())
+        let opath = subs_temp_path(
+            mi,
+            item.src_num,
+            item.key_i_stream,
+            SubType::Ssa,
+            "subs-without-fonts",
+        );
+
+        match ExtractAssFonts::new(mi, &mut order.attach_filenames, fonts, src, opath)
+            .and_then(|ext| ext.extract())
         {
             Ok(Some(path)) => {
                 debug!(
                     "{} '{}'\n{}: {}",
                     Msg::SuccessfullyExtractedFontsFromSubtitles,
-                    display(item.src()),
+                    display(src),
                     Msg::CleanedSubtitles,
                     display(&path),
                 );
@@ -95,7 +104,7 @@ fn push_ass_fonts(
             Ok(None) => debug!(
                 "{} '{}'. {}",
                 Msg::NoFoundFontsInSubtitles,
-                display(item.src()),
+                display(src),
                 Msg::CopyAsIs,
             ),
 
@@ -103,7 +112,7 @@ fn push_ass_fonts(
             Err(e) => warn!(
                 "{} '{}': {}. {}",
                 Msg::FailExtractFontsFromSubtitles,
-                display(item.src()),
+                display(src),
                 e,
                 Msg::CopyAsIs,
             ),
@@ -216,19 +225,14 @@ impl ExtractAssFonts<'_> {
         mi: &MediaInfo<'a>,
         attach_filenames: &'a mut FxHashSet<String>,
         extracted_fonts: &'a mut Vec<(PathBuf, String)>,
-        item: &StreamsOrderItem,
+        src: &Path,
+        out_ass_path: PathBuf,
     ) -> Result<ExtractAssFonts<'a>> {
-        let src_lines = AssLines::open_file(item.src())?;
-        let cfg = mi.cfg;
-
-        let out_ass_path = cfg.output.temp_dir().join(format!(
-            "{}-subs-without-fonts-{}.ass",
-            mi.job, item.src_num
-        ));
+        let src_lines = AssLines::open_file(src)?;
         let out_ass = BufWriter::new(File::create(&out_ass_path)?);
 
         Ok(ExtractAssFonts {
-            cfg,
+            cfg: mi.cfg,
             job: mi.job,
             src_lines,
             attach_filenames,
