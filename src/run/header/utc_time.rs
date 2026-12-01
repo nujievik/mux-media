@@ -13,8 +13,6 @@ pub struct UtcTime {
 
 impl UtcTime {
     const CREATION_YEAR: u16 = 2026;
-    const CREATION_MONTH: u8 = 11;
-    const CREATION_DAY: u8 = 14;
 
     pub fn now() -> Option<UtcTime> {
         let now = SystemTime::now();
@@ -66,13 +64,6 @@ impl UtcTime {
         }
 
         let day = (days + 1) as u8; // days starts with 1
-
-        if month < Self::CREATION_MONTH {
-            return None;
-        }
-        if day < Self::CREATION_DAY {
-            return None;
-        }
 
         Some(Self {
             year,
