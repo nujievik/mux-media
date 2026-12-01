@@ -26,7 +26,7 @@ single MKV-container.
 
 ## Auto Features
 - Convert subtitles encoding to UTF-8.
-- Extract fonts from ass subtitles and attach its as MKV attach.
+- Extract fonts from ASS subtitles and attach its as MKV attach.
 - Fix "delay relative to video" for external audio.
 - Merge matroska linked video.
 - Set stream titles & langs by parse filenames.
