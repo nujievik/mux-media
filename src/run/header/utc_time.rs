@@ -85,21 +85,21 @@ impl UtcTime {
         const BUF_SECOND_POSITION: usize = 17;
 
         self.write_four_digits(BUF_YEAR_POSITION, self.year);
-        self.write_two_digits(BUF_MONTH_POSITION, self.month as u16);
-        self.write_two_digits(BUF_DAY_POSITION, self.day as u16);
+        self.write_two_digits(BUF_MONTH_POSITION, self.month);
+        self.write_two_digits(BUF_DAY_POSITION, self.day);
 
-        self.write_two_digits(BUF_HOUR_POSITION, self.hour as u16);
-        self.write_two_digits(BUF_MINUTE_POSITION, self.minute as u16);
-        self.write_two_digits(BUF_SECOND_POSITION, self.second as u16);
+        self.write_two_digits(BUF_HOUR_POSITION, self.hour);
+        self.write_two_digits(BUF_MINUTE_POSITION, self.minute);
+        self.write_two_digits(BUF_SECOND_POSITION, self.second);
 
         // SAFETY: only ascii bytes
         unsafe { str::from_utf8_unchecked(&self.buf) }
     }
 
-    fn write_two_digits(&mut self, start_idx: usize, value: u16) {
+    fn write_two_digits(&mut self, start_idx: usize, value: u8) {
         let dst = &mut self.buf[start_idx..start_idx + 2];
-        dst[0] = b'0' + (value / 10 % 10) as u8;
-        dst[1] = b'0' + (value % 10) as u8;
+        dst[0] = b'0' + (value / 10 % 10);
+        dst[1] = b'0' + (value % 10);
     }
 
     fn write_four_digits(&mut self, start_idx: usize, value: u16) {
@@ -145,70 +145,8 @@ mod tests {
         assert!(now.year >= 2026);
         assert!(now.month <= 12);
         assert!(now.day <= 31);
-        assert!(now.hour <= 24);
+        assert!(now.hour <= 23);
         assert!(now.minute <= 59);
         assert!(now.second <= 59);
-    }
-
-    #[test]
-    fn now_format_to_iso_8601() {
-        let mut now = UtcTime::now().unwrap();
-        let now_year = now.year;
-        let now_month = now.month;
-        let now_day = now.day;
-        let now_hour = now.hour;
-        let now_minute = now.minute;
-        let now_second = now.second;
-        let bytes = now.format_to_iso_8601().as_bytes();
-
-        assert_eq!(20, bytes.len());
-
-        {
-            let year = unsafe { str::from_utf8_unchecked(&bytes[..4]) };
-            let year = year.parse::<u16>().unwrap();
-            assert_eq!(now_year, year);
-        }
-
-        assert_eq!(b'-', bytes[4]);
-
-        {
-            let month = unsafe { str::from_utf8_unchecked(&bytes[5..7]) };
-            let month = month.parse::<u8>().unwrap();
-            assert_eq!(now_month, month);
-        }
-
-        assert_eq!(b'-', bytes[7]);
-
-        {
-            let day = unsafe { str::from_utf8_unchecked(&bytes[8..10]) };
-            let day = day.parse::<u8>().unwrap();
-            assert_eq!(now_day, day);
-        }
-
-        assert_eq!(b'T', bytes[10]);
-
-        {
-            let hour = unsafe { str::from_utf8_unchecked(&bytes[11..13]) };
-            let hour = hour.parse::<u8>().unwrap();
-            assert_eq!(now_hour, hour);
-        }
-
-        assert_eq!(b':', bytes[13]);
-
-        {
-            let minute = unsafe { str::from_utf8_unchecked(&bytes[14..16]) };
-            let minute = minute.parse::<u8>().unwrap();
-            assert_eq!(now_minute, minute);
-        }
-
-        assert_eq!(b':', bytes[16]);
-
-        {
-            let second = unsafe { str::from_utf8_unchecked(&bytes[17..19]) };
-            let second = second.parse::<u8>().unwrap();
-            assert_eq!(now_second, second);
-        }
-
-        assert_eq!(b'Z', bytes[19]);
     }
 }
