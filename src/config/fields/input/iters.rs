@@ -109,10 +109,14 @@ fn iter_media_grouped_by_stem_dir<'a>(
     let mut range_and_file_number =
         init_range_and_file_number(input, &stems[..dir.dir_media.len()]);
     let mut capacity = 0;
+    let mut next_pos = 0;
 
     iter::from_fn(move || {
-        for pos in 0..dir.dir_media.len() {
-            let Some(prefix) = stems[pos].take() else {
+        while next_pos < dir.dir_media.len() {
+            let prefix = stems[next_pos].take();
+            next_pos += 1;
+
+            let Some(prefix) = prefix else {
                 continue;
             };
             let prefix_bytes = prefix.as_encoded_bytes();
@@ -142,11 +146,11 @@ fn iter_media_grouped_by_stem_dir<'a>(
 
             if files.is_empty() && !input.orphans_too {
                 logs::warn_no_ext_media(prefix);
-                stems[pos] = Some(prefix);
+                stems[next_pos - 1] = Some(prefix);
                 continue;
             }
 
-            files.push(&dir.dir_media[pos]);
+            files.push(&dir.dir_media[next_pos - 1]);
             capacity = capacity.max(files.len());
 
             return Some(NewMediaGroupedByStem {
