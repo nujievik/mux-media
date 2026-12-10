@@ -179,7 +179,7 @@ fn init_range_and_file_number<'a>(
 #[derive(Debug, PartialEq)]
 struct FileNumber<'a> {
     file_stem_bytes: &'a [u8],
-    stack_ranges: [(u8, u8); 128],
+    stack_ranges: [(u8, u8); 8],
 
     other_ranges: Vec<(usize, usize)>,
     first_other_ranges_idx: Option<usize>,
@@ -192,7 +192,7 @@ struct FileNumber<'a> {
 impl<'a> FileNumber<'a> {
     fn new(file_stem: &'a OsStr) -> Self {
         let file_stem_bytes = file_stem.as_encoded_bytes();
-        let mut stack_ranges = [(0u8, 0u8); 128];
+        let mut stack_ranges = [(0u8, 0u8); 8];
         let mut other_ranges = Vec::new();
         let mut first_other_ranges_idx = None;
         let mut number_count = 0;
