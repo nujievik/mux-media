@@ -74,14 +74,6 @@ where
     }
 }
 
-macro_rules! copy_fields {
-    ($ist:ident, $ost:ident; $( $field:ident ),* $(,)?) => {
-        $(
-            (*$ost).$field = (*$ist).$field;
-        )*
-    };
-}
-
 pub(crate) fn add_copy_stream<'a>(
     ist: &format::stream::Stream,
     octx: &'a mut format::context::Output,
@@ -89,50 +81,19 @@ pub(crate) fn add_copy_stream<'a>(
     let mut ost = octx.add_stream(codec::Id::None)?;
     ost.set_parameters(ist.parameters());
 
-    unsafe {
-        let ist_params = ist.parameters().as_ptr();
-        let ost_params = ost.parameters().as_mut_ptr();
+    {
+        let ost_params = unsafe { &mut *ost.parameters().as_mut_ptr() };
 
         // We need to set codec_tag to 0 lest we run into incompatible codec tag
         // issues when muxing into a different container format.
-        (*ost_params).codec_tag = 0;
-
+        ost_params.codec_tag = 0;
         // remove start delay
-        (*ost_params).initial_padding = 0;
-        (*ost_params).trailing_padding = 0;
-
-        copy_fields!(
-            ist_params, ost_params;
-
-            codec_type,
-            codec_id,
-            format,
-            bit_rate,
-            bits_per_coded_sample,
-            bits_per_raw_sample,
-            profile,
-            level,
-
-            width,
-            height,
-            sample_aspect_ratio,
-            framerate,
-            field_order,
-            color_range,
-            color_primaries,
-            color_trc,
-            color_space,
-            chroma_location,
-            video_delay,
-
-            sample_rate,
-            block_align,
-            frame_size,
-            seek_preroll,
-
-            alpha_mode
-        );
+        ost_params.initial_padding = 0;
+        ost_params.trailing_padding = 0;
     }
+
+    let av_ist = unsafe { &*ist.as_ptr() };
+    let av_ost = unsafe { &mut *ost.as_mut_ptr() };
 
     const DROP_DISPOSITION_MASK: std::os::raw::c_int = ffmpeg::ffi::AV_DISPOSITION_DEFAULT
         | ffmpeg::ffi::AV_DISPOSITION_FORCED
@@ -140,22 +101,21 @@ pub(crate) fn add_copy_stream<'a>(
         | ffmpeg::ffi::AV_DISPOSITION_MULTILAYER
         | ffmpeg::ffi::AV_DISPOSITION_METADATA;
 
-    unsafe {
-        let ist = ist.as_ptr();
-        let ost = ost.as_mut_ptr();
+    av_ost.disposition = av_ist.disposition;
+    av_ost.disposition &= !DROP_DISPOSITION_MASK;
 
-        copy_fields!(
-            ist, ost;
+    av_ost.time_base = av_ist.time_base;
+    av_ost.duration = av_ist.duration;
+    av_ost.nb_frames = av_ist.nb_frames;
+    av_ost.avg_frame_rate = av_ist.avg_frame_rate;
+    av_ost.sample_aspect_ratio = av_ist.sample_aspect_ratio;
 
-            time_base,
-            duration,
-            nb_frames,
-            disposition,
-            sample_aspect_ratio,
-            avg_frame_rate,
-        );
-
-        (*ost).disposition &= !DROP_DISPOSITION_MASK;
+    // force set parameters sample_aspect_ratio = av_ist.sample_aspect_ratio to prevent mux error
+    // its ok since packets just copy without reencode
+    if av_ist.sample_aspect_ratio.num != 0 {
+        unsafe {
+            (*(ost.parameters().as_mut_ptr())).sample_aspect_ratio = av_ist.sample_aspect_ratio
+        }
     }
 
     Ok(ost)
