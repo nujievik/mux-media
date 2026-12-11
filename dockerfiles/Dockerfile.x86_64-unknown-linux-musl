@@ -48,7 +48,7 @@ WORKDIR /tmp
 
 RUN git clone \
     --depth 1 \
-    --branch n8.1.2 \
+    --branch n8.1.4 \
     https://github.com/ffmpeg/ffmpeg
 
 WORKDIR /tmp/ffmpeg

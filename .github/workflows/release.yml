@@ -79,7 +79,7 @@ jobs:
           SRC_DIR=$(cygpath -u "${{ github.workspace }}/target/ffmpeg-src")
           PREFIX_DIR=$(cygpath -ua "${{ env.FFMPEG_DIR }}")
 
-          git clone --depth 1 --branch n8.1.2 https://github.com/ffmpeg/ffmpeg $SRC_DIR
+          git clone --depth 1 --branch n8.1.4 https://github.com/ffmpeg/ffmpeg $SRC_DIR
           cd $SRC_DIR
           ./configure --prefix="$PREFIX_DIR" --cpu=${{ matrix.target_cpu }} ${{ matrix.ffmpeg_configure_flags }} --toolchain=msvc \
             --pkg-config-flags="--static" --extra-cflags="-O2 -MT" --extra-cxxflags="-MT" --extra-ldflags="-nodefaultlib:msvcrt" \
@@ -148,7 +148,7 @@ jobs:
         run: |
           SRC_DIR="${{ github.workspace }}/target/ffmpeg-src"
 
-          git clone --depth 1 --branch n8.1.2 https://github.com/ffmpeg/ffmpeg $SRC_DIR
+          git clone --depth 1 --branch n8.1.4 https://github.com/ffmpeg/ffmpeg $SRC_DIR
           cd $SRC_DIR
           ./configure --target-os=darwin --prefix="${{ env.FFMPEG_DIR }}" \
             ${{ matrix.ffmpeg_configure_flags }} --pkg-config-flags="--static" \

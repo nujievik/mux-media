@@ -10,7 +10,7 @@ RUN apk add --no-cache \
     pkgconfig
 
 WORKDIR /tmp
-RUN git clone --depth 1 --branch n8.1.2 https://github.com/ffmpeg/ffmpeg
+RUN git clone --depth 1 --branch n8.1.4 https://github.com/ffmpeg/ffmpeg
 
 WORKDIR /tmp/ffmpeg
 
