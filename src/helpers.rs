@@ -81,19 +81,7 @@ pub(crate) fn add_copy_stream<'a>(
     let mut ost = octx.add_stream(codec::Id::None)?;
     ost.set_parameters(ist.parameters());
 
-    {
-        let ost_params = unsafe { &mut *ost.parameters().as_mut_ptr() };
-
-        // We need to set codec_tag to 0 lest we run into incompatible codec tag
-        // issues when muxing into a different container format.
-        ost_params.codec_tag = 0;
-        // remove start delay
-        ost_params.initial_padding = 0;
-        ost_params.trailing_padding = 0;
-    }
-
     let av_ist = unsafe { &*ist.as_ptr() };
-    let av_ost = unsafe { &mut *ost.as_mut_ptr() };
 
     const DROP_DISPOSITION_MASK: std::os::raw::c_int = ffmpeg::ffi::AV_DISPOSITION_DEFAULT
         | ffmpeg::ffi::AV_DISPOSITION_FORCED
@@ -101,22 +89,30 @@ pub(crate) fn add_copy_stream<'a>(
         | ffmpeg::ffi::AV_DISPOSITION_MULTILAYER
         | ffmpeg::ffi::AV_DISPOSITION_METADATA;
 
-    av_ost.disposition = av_ist.disposition;
-    av_ost.disposition &= !DROP_DISPOSITION_MASK;
+    {
+        let av_ost = unsafe { &mut *ost.as_mut_ptr() };
 
-    av_ost.time_base = av_ist.time_base;
-    av_ost.duration = av_ist.duration;
-    av_ost.nb_frames = av_ist.nb_frames;
-    av_ost.avg_frame_rate = av_ist.avg_frame_rate;
-    av_ost.sample_aspect_ratio = av_ist.sample_aspect_ratio;
+        av_ost.disposition = av_ist.disposition;
+        av_ost.disposition &= !DROP_DISPOSITION_MASK;
+
+        av_ost.time_base = av_ist.time_base;
+        av_ost.duration = av_ist.duration;
+        av_ost.nb_frames = av_ist.nb_frames;
+        av_ost.avg_frame_rate = av_ist.avg_frame_rate;
+        av_ost.sample_aspect_ratio = av_ist.sample_aspect_ratio;
+    }
+
+    let ost_params = unsafe { &mut *ost.parameters().as_mut_ptr() };
 
     // force set parameters sample_aspect_ratio = av_ist.sample_aspect_ratio to prevent mux error
     // its ok since packets just copy without reencode
     if av_ist.sample_aspect_ratio.num != 0 {
-        unsafe {
-            (*(ost.parameters().as_mut_ptr())).sample_aspect_ratio = av_ist.sample_aspect_ratio
-        }
+        ost_params.sample_aspect_ratio = av_ist.sample_aspect_ratio;
     }
+
+    // We need to set codec_tag to 0 lest we run into incompatible codec tag
+    // issues when muxing into a different container format.
+    ost_params.codec_tag = 0;
 
     Ok(ost)
 }
