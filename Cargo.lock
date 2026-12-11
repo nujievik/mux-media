@@ -370,9 +370,9 @@ dependencies = [
 
 [[package]]
 name = "is_default"
-version = "1.0.3"
+version = "1.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5e75e2b5206afaa6bc6ef225a85efd6edfe00f3b6f88ca09faac01fa16f9f725"
+checksum = "1ddd9f69f9b10f6beae99327dcdf4636cecdcb87dab9e37bf67fc13dd9d813e3"
 dependencies = [
  "is_default_derive",
 ]
@@ -449,7 +449,7 @@ checksum = "68354c5c6bd36d73ff3feceb05efa59b6acb7626617f4962be322a825e61f79a"
 
 [[package]]
 name = "mux-media"
-version = "0.21.8"
+version = "0.21.9"
 dependencies = [
  "chardet",
  "clap",

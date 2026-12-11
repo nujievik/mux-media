@@ -1,6 +1,6 @@
 [package]
 name = "mux-media"
-version = "0.21.8"
+version = "0.21.9"
 authors = ["Ivan Reutov <nujievik@gmail.com>"]
 edition = "2024"
 rust-version = "1.98"
@@ -42,7 +42,7 @@ encoding_rs_io = "0.1"
 enum-map = "2"
 globset = "0.4"
 indexmap = "2"
-is_default = "1"
+is_default = "1.1.2"
 log = "0.4"
 matroska = "0.30"
 rayon = "1"
