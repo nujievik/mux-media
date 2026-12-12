@@ -75,7 +75,7 @@ impl MediaInfo<'_> {
     ///
     /// - Fail build [`MediaInfoCacheOfFile::streams`].
     pub fn try_insert(&mut self, src: impl Into<ArcPathBuf> + AsRef<Path>) -> Result<()> {
-        match self.try_key_cache_to_insert(src, true, false) {
+        match self.try_key_cache_to_insert(src, true, self.cache.of_files.is_empty()) {
             Ok(Some((key, cache))) => {
                 self.cache.of_files.insert(key, cache);
                 Ok(())
