@@ -21,7 +21,7 @@ impl Retiming<'_, '_> {
         let mut cache = CacheMatroska::default();
         let (base, i_base_stream, i_matroska_chapters) = try_base(mi, order, &mut cache)?;
 
-        info!("Retiming streams for '{}'...", crate::display(&base));
+        info!("Retiming streams for '{}'...", mi.cfg.display(&base));
 
         let base_dir = base.parent().unwrap_or(mi.cfg.input.dir());
 

@@ -1,5 +1,5 @@
 use super::{retiming::subs::ty::SubType, *};
-use crate::{Config, FxHashSet, MediaInfo, Msg, Result, StreamType, display};
+use crate::{Config, FxHashSet, MediaInfo, Msg, Result, StreamType};
 use log::{debug, warn};
 use std::fs::{self, File};
 use std::io::{BufReader, BufWriter, ErrorKind, Write};
@@ -77,7 +77,7 @@ fn push_ass_fonts(
         debug!(
             "{} '{}'...",
             Msg::ExtractingFontsFromSubtitles,
-            display(src)
+            mi.cfg.display(src)
         );
 
         let opath = subs_temp_path(
@@ -95,16 +95,16 @@ fn push_ass_fonts(
                 debug!(
                     "{} '{}'\n{}: {}",
                     Msg::SuccessfullyExtractedFontsFromSubtitles,
-                    display(src),
+                    mi.cfg.display(src),
                     Msg::CleanedSubtitles,
-                    display(&path),
+                    mi.cfg.display(&path),
                 );
                 item.src = Some(path);
             }
             Ok(None) => debug!(
                 "{} '{}'. {}",
                 Msg::NoFoundFontsInSubtitles,
-                display(src),
+                mi.cfg.display(src),
                 Msg::CopyAsIs,
             ),
 
@@ -112,7 +112,7 @@ fn push_ass_fonts(
             Err(e) => warn!(
                 "{} '{}': {}. {}",
                 Msg::FailExtractFontsFromSubtitles,
-                display(src),
+                mi.cfg.display(src),
                 e,
                 Msg::CopyAsIs,
             ),

@@ -3,7 +3,7 @@ use crate::config::{
     MarkConfigDefaults, MarkConfigForceds, MarkConfigStreams, MarkConfigStreamsOrder,
 };
 use crate::media_info::*;
-use crate::{ArcPathBuf, FxHashSet, Lang, LangCode, MediaInfo, Result, StreamType, display};
+use crate::{ArcPathBuf, FxHashSet, Lang, LangCode, MediaInfo, Result, StreamType};
 use log::warn;
 use std::cmp::Ordering;
 
@@ -163,7 +163,7 @@ fn sorted_into_items(
 }
 
 fn retiming(mut order: StreamsOrder, mi: &mut MediaInfo) -> Result<StreamsOrder> {
-    let exit_on_err = mi.cfg.exit_on_err;
+    let cfg = mi.cfg;
 
     let rtm = match Retiming::try_new(mi, &order) {
         Ok(rtm) => rtm,
@@ -186,11 +186,11 @@ fn retiming(mut order: StreamsOrder, mi: &mut MediaInfo) -> Result<StreamsOrder>
                     item.src = Some(retimed.src);
                     item.i_stream = retimed.i_stream;
                 }
-                Err(e) if exit_on_err => return Err(e),
+                Err(e) if cfg.exit_on_err => return Err(e),
                 Err(e) => {
                     warn!(
                         "fail retime '{}' stream {}: {}. Skipping",
-                        display(&item.key),
+                        cfg.display(&item.key),
                         item.i_stream,
                         e
                     );

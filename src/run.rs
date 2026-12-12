@@ -10,7 +10,7 @@ use crate::ffmpeg::{self, format};
 use crate::media_info::{MarkMediaInfoStreamsOrder, StreamsOrder};
 use crate::{
     Config, ConfigChaptersTimeRange, MILLISECOND_TIME_BASE, MediaInfo, Msg, MuxError, MuxLogger,
-    Result, TryFinalizeInit, display,
+    Result, TryFinalizeInit,
 };
 use buf_packets::BufPackets;
 use encoder::EncoderCopy;
@@ -117,11 +117,11 @@ impl MediaInfo<'_> {
                 .collect();
             let mut buf_packets = BufPackets::new(*self.cfg.auto_flags.ts_offsets, &mut iters);
 
-            info!("{} '{}'...", Msg::MuxingTo, display(dest));
+            info!("{} '{}'...", Msg::MuxingTo, self.cfg.display(dest));
             debug!(
                 "{}:\n{}",
                 Msg::MuxingFiles,
-                crate::display_file_list(order.iter_first_entries().map(|x| x.src()))
+                crate::display_file_list(self.cfg, order.iter_first_entries().map(|x| x.src()))
             );
 
             let mut log_progress = LogProgress::new(self.cfg, &order);
@@ -143,7 +143,7 @@ impl MediaInfo<'_> {
             octx.write_trailer()?;
         }
 
-        info!("\r{} '{}'", Msg::SuccessfullyMuxed, display(dest));
+        info!("\r{} '{}'", Msg::SuccessfullyMuxed, self.cfg.display(dest));
 
         if let Err(e) = overwrite(self.cfg, dest, &order) {
             warn!("{}: {}", Msg::FailOverwriteInputFiles, e);
@@ -238,18 +238,22 @@ fn overwrite(cfg: &Config, temp_muxed_file: &Path, order: &StreamsOrder) -> Resu
     for x in order.iter_first_entries().filter(|x| !x.is_font_file) {
         let path = x.src();
 
-        debug!("{} '{}'...", Msg::RemovingInputFile, display(path));
+        debug!("{} '{}'...", Msg::RemovingInputFile, cfg.display(path));
         fs::remove_file(path)?;
-        debug!("{} '{}'", Msg::InputFileSuccessfullyRemoved, display(path));
+        debug!(
+            "{} '{}'",
+            Msg::InputFileSuccessfullyRemoved,
+            cfg.display(path)
+        );
     }
 
     fs::rename(temp_muxed_file, &dest)?;
     info!(
         "{} '{}' {} '{}'",
         Msg::MuxedFile,
-        display(temp_muxed_file),
+        cfg.display(temp_muxed_file),
         Msg::SuccessfullyMovedTo,
-        display(&dest),
+        cfg.display(&dest),
     );
 
     Ok(())
@@ -261,9 +265,9 @@ fn remove_input_fonts(cfg: &Config) -> Result<()> {
     }
 
     for f in &cfg.input.fonts {
-        debug!("{} '{}'...", Msg::RemovingInputFile, display(f));
+        debug!("{} '{}'...", Msg::RemovingInputFile, cfg.display(f));
         fs::remove_file(f)?;
-        debug!("{} '{}'", Msg::InputFileSuccessfullyRemoved, display(f));
+        debug!("{} '{}'", Msg::InputFileSuccessfullyRemoved, cfg.display(f));
     }
     Ok(())
 }

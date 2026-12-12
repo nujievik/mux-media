@@ -1,6 +1,6 @@
 use super::init_ffmpeg;
 use crate::media_info::{MarkMediaInfoShortestFileStem, MarkMediaInfoStreams, StreamsOrder};
-use crate::{ArcPathBuf, Config, MediaInfo, Result, TryFinalizeInit, Value, display};
+use crate::{ArcPathBuf, Config, MediaInfo, Result, TryFinalizeInit, Value};
 use log::error;
 
 pub(crate) fn print_info(mut cfg: Config) -> Result<()> {
@@ -28,7 +28,7 @@ pub(crate) fn print_info(mut cfg: Config) -> Result<()> {
     match StreamsOrder::new(&mut mi)
         .map(|o| o.extract_ass_fonts_and_add_external_fonts(&mut mi).unwrap())
     {
-        Ok(o) => print_streams_order(&o),
+        Ok(o) => print_streams_order(&cfg, &o),
         Err(e) => error!("{e}"),
     }
 
@@ -47,7 +47,7 @@ fn print_already_cached_streams(mi: &MediaInfo<'_>, media: &[&ArcPathBuf]) {
         } else {
             print!("\n");
         };
-        println!("{}", display(src));
+        println!("{}", mi.cfg.display(src));
 
         for st in streams {
             println!("  Stream {}: {:?} {}:", st.i, st.ty, st.i_ty);
@@ -62,7 +62,7 @@ fn print_already_cached_streams(mi: &MediaInfo<'_>, media: &[&ArcPathBuf]) {
     }
 }
 
-fn print_streams_order(order: &StreamsOrder) {
+fn print_streams_order(cfg: &Config, order: &StreamsOrder) {
     let width = order.len().to_string().len();
     println!("\n\nSorted streams order:");
 
@@ -71,7 +71,7 @@ fn print_streams_order(order: &StreamsOrder) {
             "{:>width$}. {:?} (from '{}' stream {})",
             i,
             ord.ty,
-            display(&ord.key),
+            cfg.display(&ord.key),
             ord.key_i_stream
         );
     }
@@ -84,6 +84,6 @@ fn print_external_fonts(cfg: &Config) {
 
     println!("\n\nUnsorted font files:");
     for font in &cfg.input.fonts {
-        println!("{}", display(font));
+        println!("{}", cfg.display(font));
     }
 }

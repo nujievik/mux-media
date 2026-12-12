@@ -4,9 +4,7 @@ use super::EncoderCopy;
 use crate::config::{MarkConfigTsOffsets, PathConfigs};
 use crate::ffmpeg::{self, Dictionary, format::context};
 use crate::media_info::{MarkMediaInfoStreams, StreamsOrder, StreamsOrderItem};
-use crate::{
-    DispositionType, Lang, MediaInfo, Result, Stream, StreamType, VERSION, display, immut,
-};
+use crate::{DispositionType, Lang, MediaInfo, Result, Stream, StreamType, VERSION, immut};
 use enum_map::EnumMap;
 use log::warn;
 
@@ -130,7 +128,12 @@ fn push_err_warn<'a>(
     match res {
         Ok(ost) => push_idx(&mut idx_map[ord.src_num], ord.i_stream, ost.index()),
         Err(e) if mi.cfg.exit_on_err => return Err(e),
-        Err(e) => warn!("{} '{}': {}. Skipping", warn_message, display(ord.src()), e,),
+        Err(e) => warn!(
+            "{} '{}': {}. Skipping",
+            warn_message,
+            mi.cfg.display(ord.src()),
+            e
+        ),
     }
     Ok(())
 }

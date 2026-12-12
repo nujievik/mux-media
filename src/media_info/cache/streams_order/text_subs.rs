@@ -1,7 +1,7 @@
 use super::retiming::subs::ty::SubType;
 use super::*;
 use crate::media_info::MarkMediaInfoStreams;
-use crate::{MediaInfo, Msg, Result, display};
+use crate::{MediaInfo, Msg, Result};
 use log::{debug, warn};
 
 #[derive(Clone, Debug, Default)]
@@ -57,15 +57,15 @@ impl<'a> TextSubs {
 }
 
 macro_rules! ok_or_continue_or_return_err {
-    ($res: expr, $exit_on_err:expr, $src:expr, $i_stream:expr) => {
+    ($res: expr, $cfg:expr, $src:expr, $i_stream:expr) => {
         match $res {
             Ok(v) => v,
-            Err(err) if $exit_on_err => return Err(err.into()),
+            Err(err) if $cfg.exit_on_err => return Err(err.into()),
             Err(err) => {
                 warn!(
                     "{} '{}' {} {}: {}. {}",
                     Msg::FailExtractSubtitles,
-                    display($src),
+                    $cfg.display($src),
                     Msg::Stream,
                     $i_stream,
                     err,
@@ -97,7 +97,7 @@ fn extract_streams(mi: &MediaInfo, item: &StreamsOrderItem) -> Result<Vec<Option
         debug!(
             "{} '{}' {} {}...",
             Msg::ExtractingSubtitles,
-            display(&item.key),
+            mi.cfg.display(&item.key),
             Msg::Stream,
             i,
         );
@@ -112,7 +112,7 @@ fn extract_streams(mi: &MediaInfo, item: &StreamsOrderItem) -> Result<Vec<Option
             let ost_time_base = octx.stream(0).unwrap().time_base();
             Ok((octx, ost_time_base))
         };
-        let octx = ok_or_continue_or_return_err!(new_octx(), mi.cfg.exit_on_err, &item.key, i);
+        let octx = ok_or_continue_or_return_err!(new_octx(), mi.cfg, &item.key, i);
 
         ocontexts[i] = Some(octx);
         opaths[i] = Some(opath);
@@ -132,7 +132,7 @@ fn extract_streams(mi: &MediaInfo, item: &StreamsOrderItem) -> Result<Vec<Option
             ocontexts[i] = None;
             opaths[i] = None;
         }
-        ok_or_continue_or_return_err!(res, mi.cfg.exit_on_err, &item.key, i);
+        ok_or_continue_or_return_err!(res, mi.cfg, &item.key, i);
     }
 
     for (i, opt) in ocontexts.into_iter().enumerate() {
@@ -144,16 +144,16 @@ fn extract_streams(mi: &MediaInfo, item: &StreamsOrderItem) -> Result<Vec<Option
         if res.is_err() {
             opaths[i] = None;
         }
-        ok_or_continue_or_return_err!(res, mi.cfg.exit_on_err, &item.key, i);
+        ok_or_continue_or_return_err!(res, mi.cfg, &item.key, i);
 
         debug!(
             "{} '{}' {} {} {} '{}'",
             Msg::SuccessfullyExtractedSubtitles,
-            display(&item.key),
+            mi.cfg.display(&item.key),
             Msg::Stream,
             i,
             Msg::To,
-            display(opaths[i].as_ref().unwrap())
+            mi.cfg.display(opaths[i].as_ref().unwrap())
         );
     }
 

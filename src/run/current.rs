@@ -33,7 +33,7 @@ fn init_current_files<'a>(
     out: &Path,
 ) -> MuxCurrent<()> {
     if out.exists() {
-        logs::warn_file_is_already_exists(out);
+        logs::warn_file_is_already_exists(mi.cfg, out);
         return MuxCurrent::Continue;
     }
 
@@ -47,7 +47,7 @@ fn init_current_files<'a>(
     }
 
     if mi.cache.of_files.is_empty() {
-        logs::warn_not_out_save_any(out);
+        logs::warn_not_out_save_any(mi.cfg, out);
         MuxCurrent::Continue
     } else {
         MuxCurrent::Ok(())

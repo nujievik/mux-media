@@ -147,7 +147,7 @@ where
     path.display()
 }
 
-pub(crate) fn display_file_list<I, P>(it: I) -> String
+pub(crate) fn display_file_list<I, P>(cfg: &Config, it: I) -> String
 where
     I: Iterator<Item = P>,
     P: AsRef<Path>,
@@ -156,7 +156,7 @@ where
 
     let mut list = String::from("[");
     for f in it {
-        let _ = write!(&mut list, "\n  '{}'", display(&f));
+        let _ = write!(&mut list, "\n  '{}'", cfg.display(&f));
     }
     list.push_str("\n]");
     list

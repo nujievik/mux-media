@@ -153,7 +153,7 @@ impl<'a> MediaInfo<'a> {
             }
             Err(e) if exit_on_err => Err(e),
             Err(e) => {
-                logs::warn_not_recognized_media(m, e);
+                logs::warn_not_recognized_media(self.cfg, m, e);
                 Ok(None)
             }
         }

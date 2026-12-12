@@ -1,14 +1,14 @@
-use crate::{Msg, MuxError, display};
+use crate::{Config, Msg, MuxError};
 use log::{debug, warn};
 use std::{ffi::OsStr, path::Path};
 
 #[inline(always)]
-pub(crate) fn warn_file_is_already_exists(path: &Path) {
+pub(crate) fn warn_file_is_already_exists(cfg: &Config, path: &Path) {
     warn!(
         "{}. {} '{}'",
         Msg::FileAlreadyExists,
         Msg::Skipping,
-        display(path)
+        cfg.display(path)
     )
 }
 
@@ -23,21 +23,21 @@ pub(crate) fn warn_no_ext_media(stem: &OsStr) {
 }
 
 #[inline(always)]
-pub(crate) fn warn_not_out_save_any(out: &Path) {
+pub(crate) fn warn_not_out_save_any(cfg: &Config, out: &Path) {
     warn!(
         "{} '{}'. {}",
         Msg::NotOutSaveAny,
-        display(out),
+        cfg.display(out),
         Msg::Skipping
     )
 }
 
 #[inline(always)]
-pub(crate) fn warn_not_recognized_media(path: &Path, e: MuxError) {
+pub(crate) fn warn_not_recognized_media(cfg: &Config, path: &Path, e: MuxError) {
     warn!(
         "{} '{}': {}. {}",
         Msg::NotRecognizedMedia,
-        display(path),
+        cfg.display(path),
         e,
         Msg::Skipping
     )

@@ -2,7 +2,7 @@ use super::retiming::subs::ty::SubType;
 use super::{StreamsOrder, StreamsOrderItem, TextSubs, subs_temp_path};
 use crate::config::MarkConfigSubsEncodings;
 use crate::media_info::MarkMediaInfoStreams;
-use crate::{CharEncoding, MediaInfo, Msg, Result, display};
+use crate::{CharEncoding, MediaInfo, Msg, Result};
 use encoding_rs::Encoding;
 use encoding_rs_io::DecodeReaderBytesBuilder;
 use log::{debug, warn};
@@ -12,13 +12,13 @@ use std::{
 };
 
 macro_rules! warn_fail_convert {
-    ($item:ident, $err:expr) => {
+    ($mi:ident, $item:ident, $err:expr) => {
         warn!(
             "{}: {}. {} '{}' {} {}",
             Msg::FailConvertSubtitlesEncoding,
             $err,
             Msg::CopyAsIs,
-            display(&$item.key),
+            $mi.cfg.display(&$item.key),
             Msg::Stream,
             $item.key_i_stream,
         )
@@ -69,7 +69,7 @@ impl StreamsOrder {
                 }
                 Ok(None) => (),
                 Err(e) if mi.cfg.exit_on_err => return Err(e),
-                Err(e) => warn_fail_convert!(item, e),
+                Err(e) => warn_fail_convert!(mi, item, e),
             }
         }
 
@@ -98,11 +98,11 @@ fn convert_item(
     }
 
     let Some(src) = text_subs.extract(mi, item)? else {
-        warn_fail_convert!(item, msg!(UnsupportedSubtitlesFormat));
+        warn_fail_convert!(mi, item, msg!(UnsupportedSubtitlesFormat));
         return Ok(None);
     };
     let Some(sub_ty) = SubType::new_from_path(src) else {
-        warn_fail_convert!(item, msg!(UnsupportedSubtitlesFormat));
+        warn_fail_convert!(mi, item, msg!(UnsupportedSubtitlesFormat));
         return Ok(None);
     };
 
@@ -128,7 +128,7 @@ fn convert_text_file(
     debug!(
         "{} '{}' {} {}...",
         Msg::ConvertingSubtitlesEncoding,
-        display(&item.key),
+        mi.cfg.display(&item.key),
         Msg::Stream,
         item.key_i_stream,
     );
@@ -146,11 +146,11 @@ fn convert_text_file(
     debug!(
         "{} '{}' {} {} {} '{}'",
         Msg::SuccessfullyConvertedSubtitles,
-        display(&item.key),
+        mi.cfg.display(&item.key),
         Msg::Stream,
         item.key_i_stream,
         Msg::To,
-        display(&dest),
+        mi.cfg.display(&dest),
     );
     Ok(Some(dest))
 }

@@ -93,7 +93,7 @@ pub(crate) use fields::input::InputMedia;
 use crate::TryFinalizeInit;
 use crate::{FxIndexMap, IsDefault, StreamType};
 use enum_map::EnumMap;
-use std::path::{Path, PathBuf};
+use std::path::{self, Path, PathBuf};
 
 /// A configuration.
 ///
@@ -151,6 +151,21 @@ pub struct ConfigTarget {
 
 impl Config {
     const JOBS_DEFAULT: u8 = 1;
+
+    pub(crate) fn display<'a, P>(&self, path: &'a P) -> path::Display<'a>
+    where
+        P: AsRef<Path> + ?Sized,
+    {
+        let path = path.as_ref();
+
+        if let InputMedia::Dir(d) = self.input.media.deref() {
+            if let Ok(relative_path) = path.strip_prefix(&d.dir) {
+                return relative_path.display();
+            }
+        }
+
+        crate::display(path)
+    }
 
     fn txt_path(base: impl Into<PathBuf>) -> PathBuf {
         let mut p = base.into();
