@@ -1,5 +1,4 @@
 mod buf_packets;
-mod current;
 mod encoder;
 mod header;
 mod log_progress;
@@ -7,14 +6,14 @@ mod print_info;
 
 use crate::config::MarkConfigChapters;
 use crate::ffmpeg::{self, format};
-use crate::media_info::{MarkMediaInfoStreamsOrder, StreamsOrder};
+use crate::media_info::{MarkMediaInfoShortestFileStem, MarkMediaInfoStreamsOrder, StreamsOrder};
 use crate::{
     Config, ConfigChaptersTimeRange, MILLISECOND_TIME_BASE, MediaInfo, Msg, MuxError, MuxLogger,
-    Result, TryFinalizeInit,
+    NewMediaGroupedByStem, Result, TryFinalizeInit, i18n::logs,
 };
 use buf_packets::BufPackets;
 use encoder::EncoderCopy;
-use log::{LevelFilter, debug, info, warn};
+use log::{LevelFilter, debug, error, info, warn};
 use log_progress::LogProgress;
 use rayon::prelude::*;
 use std::{fs, path::Path, sync::Mutex};
@@ -85,7 +84,7 @@ impl Config {
             loop {
                 let g = { it.lock().map_or(None, |mut it| it.next()) };
                 match g {
-                    Some(g) => current::mux_current_files(self, &mut mi, g)?,
+                    Some(g) => mux_current_files(self, &mut mi, g)?,
                     None => return Ok::<(), MuxError>(()),
                 }
                 mi.clear();
@@ -98,6 +97,41 @@ impl Config {
 
         Ok(())
     }
+}
+
+macro_rules! mux_current_files_res {
+    ($cfg:expr, $res:expr) => {
+        match $res {
+            Ok(()) => (),
+            Err(e) if $cfg.exit_on_err => return Err(e),
+            Err(e) => error!("{}", e),
+        }
+    };
+}
+fn mux_current_files<'a>(
+    cfg: &'a Config,
+    mi: &mut MediaInfo<'a>,
+    m: NewMediaGroupedByStem<'a>,
+) -> Result<()> {
+    let mut out = cfg.output.dir().join(&m.stem);
+    out.add_extension("mkv");
+
+    if out.exists() {
+        logs::warn_file_is_already_exists(mi.cfg, &out);
+        return Ok(());
+    }
+
+    mi.set_cmn(MarkMediaInfoShortestFileStem, m.stem.into());
+    mi.try_insert_many(m.files)?; // returns err on exit_on_err only
+    mux_current_files_res!(cfg, mi.try_finalize_init_streams());
+
+    if mi.cache.of_files.is_empty() {
+        logs::warn_not_out_save_any(mi.cfg, &out);
+        return Ok(());
+    }
+
+    mux_current_files_res!(cfg, mi.mux_files(&out));
+    Ok(())
 }
 
 impl MediaInfo<'_> {
