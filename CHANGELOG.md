@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [0.21.10] - 2026-12-13
+
+### Added
+- Remove input empty directories on --overwrite.
+
+### Changed
+- Display relative paths in logs.
+
+### Fixed
+- Overwrite:
+  - remove input media, not temp files
+  - don't remove input fonts if muxed files have no fonts
+
+
 ## [0.21.9] - 2026-12-11
 
 ### Changed
