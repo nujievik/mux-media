@@ -147,11 +147,16 @@ pub enum Msg {
     SuccessfullyMovedTo,
     FailMoveMuxedFile,
 
+    RemovingInputFonts,
     RemovingInputFile,
     InputFileSuccessfullyRemoved,
     FailRemoveInputFile,
     #[deprecated]
     FailOverwriteInputFiles,
+
+    RemovingInputEmptyDirectories,
+    EmptyDirectorySuccessfullyRemoved,
+    FailRemoveDirectory,
 
     NonMonotonicDts,
     Previous,

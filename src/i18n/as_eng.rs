@@ -118,10 +118,15 @@ impl_msg_as_str!(
     SuccessfullyMovedTo => "successfully moved to",
     FailMoveMuxedFile => "fail move muxed file",
 
+    RemovingInputFonts => "Removing input fonts",
     RemovingInputFile => "removing input file",
     InputFileSuccessfullyRemoved => "input file successfully removed",
     FailRemoveInputFile => "fail remove input file",
     FailOverwriteInputFiles => "fail overwrite input files",
+
+    RemovingInputEmptyDirectories => "Removing input empty directories",
+    EmptyDirectorySuccessfullyRemoved => "empty directory successfully removed",
+    FailRemoveDirectory => "fail remove directory",
 
     NonMonotonicDts => "non-monotonic DTS",
     Previous => "previous",

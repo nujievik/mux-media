@@ -4,7 +4,7 @@ mod header;
 mod log_progress;
 mod print_info;
 
-use crate::config::MarkConfigChapters;
+use crate::config::{InputMedia, MarkConfigChapters};
 use crate::ffmpeg::{self, format};
 use crate::media_info::{MarkMediaInfoShortestFileStem, MarkMediaInfoStreamsOrder, StreamsOrder};
 use crate::{
@@ -92,6 +92,8 @@ impl Config {
         })?;
 
         remove_input_fonts(self);
+        remove_input_empty_dirs(self);
+
         Ok(())
     }
 }
@@ -308,6 +310,8 @@ fn remove_input_fonts(cfg: &Config) {
         return;
     }
 
+    info!("{}...", Msg::RemovingInputFonts);
+
     for f in &cfg.input.fonts {
         remove_input_file(cfg, f);
     }
@@ -318,5 +322,35 @@ fn remove_input_file(cfg: &Config, f: &Path) {
     match fs::remove_file(f) {
         Ok(()) => debug!("{} '{}'", Msg::InputFileSuccessfullyRemoved, cfg.display(f)),
         Err(e) => warn!("{} '{}': {}", Msg::FailRemoveInputFile, cfg.display(f), e),
+    }
+}
+
+fn remove_input_empty_dirs(cfg: &Config) {
+    if !cfg.input.overwrite {
+        return;
+    }
+    let InputMedia::Dir(d) = cfg.input.media.deref() else {
+        return;
+    };
+
+    info!("{}...", Msg::RemovingInputEmptyDirectories);
+
+    for entry in walkdir::WalkDir::new(&d.dir)
+        .min_depth(1)
+        .contents_first(true)
+        .into_iter()
+        .flatten()
+        .filter(|entry| !entry.path().starts_with(cfg.output.dir()))
+        .filter(|entry| entry.file_type().is_dir())
+    {
+        let p = entry.path();
+        match fs::remove_dir(p) {
+            Ok(()) => debug!(
+                "{} '{}'",
+                Msg::EmptyDirectorySuccessfullyRemoved,
+                cfg.display(p)
+            ),
+            Err(e) => warn!("{} '{}': {}", Msg::FailRemoveDirectory, cfg.display(p), e),
+        }
     }
 }

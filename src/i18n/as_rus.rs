@@ -118,10 +118,15 @@ impl_msg_as_str!(
     SuccessfullyMovedTo => "успешно перемещён в",
     FailMoveMuxedFile => "ошибка перемещения смуксированного файла",
 
+    RemovingInputFonts => "Удаление исходных шрифтов",
     RemovingInputFile => "удаление исходного файла",
     InputFileSuccessfullyRemoved => "исходный файл успешно удалён",
     FailRemoveInputFile => "не удалось удалить исходный файл",
     FailOverwriteInputFiles => "ошибка перезаписи исходных файлов",
+
+    RemovingInputEmptyDirectories => "Удаление пустых исходных директорий",
+    EmptyDirectorySuccessfullyRemoved => "пустая директория успешно удалена",
+    FailRemoveDirectory => "ошибка удаления директории",
 
     NonMonotonicDts => "немонотонный DTS",
     Previous => "предыдущий",
