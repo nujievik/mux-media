@@ -111,10 +111,16 @@ impl_msg_as_str!(
     MuxingTo => "Муксирование в",
     MuxingFiles => "муксирование файлов",
     SuccessfullyMuxed => "Успешно смуксировано",
-    RemovingInputFile => "удаление исходного файла",
-    InputFileSuccessfullyRemoved => "исходный файл успешно удалён",
+
+    MovingMuxedFile => "Перемещение смуксированного файла",
+    ToInputDirectory => "в стартовую директорию",
     MuxedFile => "Смуксированный файл",
     SuccessfullyMovedTo => "успешно перемещён в",
+    FailMoveMuxedFile => "ошибка перемещения смуксированного файла",
+
+    RemovingInputFile => "удаление исходного файла",
+    InputFileSuccessfullyRemoved => "исходный файл успешно удалён",
+    FailRemoveInputFile => "не удалось удалить исходный файл",
     FailOverwriteInputFiles => "ошибка перезаписи исходных файлов",
 
     NonMonotonicDts => "немонотонный DTS",

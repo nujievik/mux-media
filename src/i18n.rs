@@ -140,10 +140,17 @@ pub enum Msg {
     MuxingTo,
     MuxingFiles,
     SuccessfullyMuxed,
-    RemovingInputFile,
-    InputFileSuccessfullyRemoved,
+
+    MovingMuxedFile,
+    ToInputDirectory,
     MuxedFile,
     SuccessfullyMovedTo,
+    FailMoveMuxedFile,
+
+    RemovingInputFile,
+    InputFileSuccessfullyRemoved,
+    FailRemoveInputFile,
+    #[deprecated]
     FailOverwriteInputFiles,
 
     NonMonotonicDts,

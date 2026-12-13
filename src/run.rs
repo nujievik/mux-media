@@ -91,10 +91,7 @@ impl Config {
             }
         })?;
 
-        if let Err(e) = remove_input_fonts(self) {
-            warn!("{}: {}", Msg::FailOverwriteInputFiles, e);
-        }
-
+        remove_input_fonts(self);
         Ok(())
     }
 }
@@ -178,10 +175,7 @@ impl MediaInfo<'_> {
         }
 
         info!("\r{} '{}'", Msg::SuccessfullyMuxed, self.cfg.display(dest));
-
-        if let Err(e) = overwrite(self.cfg, dest, &order) {
-            warn!("{}: {}", Msg::FailOverwriteInputFiles, e);
-        }
+        overwrite(self.cfg, dest, &order);
 
         self.set_cmn(MarkMediaInfoStreamsOrder, order);
         Ok(())
@@ -259,29 +253,44 @@ fn add_cfg_chapter(
     }
 }
 
-fn overwrite(cfg: &Config, temp_muxed_file: &Path, order: &StreamsOrder) -> Result<()> {
+fn overwrite(cfg: &Config, temp_muxed_file: &Path, order: &StreamsOrder) {
     if !cfg.input.overwrite {
-        return Ok(());
+        return;
     }
 
-    let dest_file_name = temp_muxed_file
-        .file_name()
-        .ok_or_else(|| err!("fail get file name"))?;
-    let dest = cfg.input.dir().join(dest_file_name);
+    info!(
+        "{} '{}' {}...",
+        Msg::MovingMuxedFile,
+        cfg.display(temp_muxed_file),
+        Msg::ToInputDirectory
+    );
 
     for x in order.iter_first_entries().filter(|x| !x.is_font_file) {
-        let path = x.src();
-
-        debug!("{} '{}'...", Msg::RemovingInputFile, cfg.display(path));
-        fs::remove_file(path)?;
-        debug!(
-            "{} '{}'",
-            Msg::InputFileSuccessfullyRemoved,
-            cfg.display(path)
-        );
+        remove_input_file(cfg, &x.key);
     }
 
-    fs::rename(temp_muxed_file, &dest)?;
+    let Some(dest_file_name) = temp_muxed_file.file_name() else {
+        warn!(
+            "{} '{}': fail get file name",
+            Msg::FailMoveMuxedFile,
+            cfg.display(temp_muxed_file)
+        );
+        return;
+    };
+    let dest = cfg.input.dir().join(dest_file_name);
+
+    if fs::rename(temp_muxed_file, &dest).is_err() {
+        if let Err(e) = fs::copy(temp_muxed_file, &dest) {
+            warn!(
+                "{} '{}': {}",
+                Msg::FailMoveMuxedFile,
+                cfg.display(temp_muxed_file),
+                e
+            );
+            return;
+        }
+    }
+
     info!(
         "{} '{}' {} '{}'",
         Msg::MuxedFile,
@@ -289,19 +298,25 @@ fn overwrite(cfg: &Config, temp_muxed_file: &Path, order: &StreamsOrder) -> Resu
         Msg::SuccessfullyMovedTo,
         cfg.display(&dest),
     );
-
-    Ok(())
 }
 
-fn remove_input_fonts(cfg: &Config) -> Result<()> {
+fn remove_input_fonts(cfg: &Config) {
     if !cfg.input.overwrite {
-        return Ok(());
+        return;
+    }
+    if !cfg.is_save_fonts() {
+        return;
     }
 
     for f in &cfg.input.fonts {
-        debug!("{} '{}'...", Msg::RemovingInputFile, cfg.display(f));
-        fs::remove_file(f)?;
-        debug!("{} '{}'", Msg::InputFileSuccessfullyRemoved, cfg.display(f));
+        remove_input_file(cfg, f);
     }
-    Ok(())
+}
+
+fn remove_input_file(cfg: &Config, f: &Path) {
+    debug!("{} '{}'...", Msg::RemovingInputFile, cfg.display(f));
+    match fs::remove_file(f) {
+        Ok(()) => debug!("{} '{}'", Msg::InputFileSuccessfullyRemoved, cfg.display(f)),
+        Err(e) => warn!("{} '{}': {}", Msg::FailRemoveInputFile, cfg.display(f), e),
+    }
 }

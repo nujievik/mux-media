@@ -111,10 +111,16 @@ impl_msg_as_str!(
     MuxingTo => "Muxing to",
     MuxingFiles => "muxing files",
     SuccessfullyMuxed => "Successfully muxed",
-    RemovingInputFile => "removing input file",
-    InputFileSuccessfullyRemoved => "input file successfully removed",
+
+    MovingMuxedFile => "Moving muxed file",
+    ToInputDirectory => "to input directory",
     MuxedFile => "Muxed file",
     SuccessfullyMovedTo => "successfully moved to",
+    FailMoveMuxedFile => "fail move muxed file",
+
+    RemovingInputFile => "removing input file",
+    InputFileSuccessfullyRemoved => "input file successfully removed",
+    FailRemoveInputFile => "fail remove input file",
     FailOverwriteInputFiles => "fail overwrite input files",
 
     NonMonotonicDts => "non-monotonic DTS",
