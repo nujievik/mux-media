@@ -134,7 +134,7 @@ fn iter_media_grouped_by_stem_dir<'a>(
 
             let mut files: Vec<&'a ArcPathBuf> = Vec::with_capacity(capacity);
 
-            for (file, opt_stem) in media().zip(stems.iter_mut()) {
+            for (file, opt_stem) in media().zip(stems.iter_mut()).skip(next_pos) {
                 let Some(stem) = opt_stem else {
                     continue;
                 };
@@ -146,7 +146,6 @@ fn iter_media_grouped_by_stem_dir<'a>(
 
             if files.is_empty() && !input.orphans_too {
                 logs::warn_no_ext_media(prefix);
-                stems[next_pos - 1] = Some(prefix);
                 continue;
             }
 
