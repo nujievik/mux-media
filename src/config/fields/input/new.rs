@@ -1,6 +1,7 @@
 use super::{ConfigInput, InputMedia, InputMediaDir, Value};
 use crate::{Extension, Msg, Result, TryFinalizeInit, display};
 use log::{info, warn};
+use rayon::prelude::*;
 use std::{fs, path::PathBuf};
 use walkdir::WalkDir;
 
@@ -84,8 +85,26 @@ impl TryFinalizeInit for ConfigInput {
             filter_and_insert!(self, dir.other_media, skip, entry.into_path());
         }
 
+        dir.par_sort();
+
         info!("{}\n", Msg::FilesCollectedSuccessfully);
         Ok(())
+    }
+}
+
+impl InputMediaDir {
+    fn par_sort(&mut self) {
+        let prefix_len = match self.dir.as_os_str().len() {
+            0 => 0,
+            len => len + 1, // + 1 for path separator
+        };
+        self.dir_media.par_sort_unstable_by(|a, b| {
+            let a = a.as_os_str().as_encoded_bytes();
+            let b = b.as_os_str().as_encoded_bytes();
+            a.len()
+                .cmp(&b.len())
+                .then_with(|| a[prefix_len..].cmp(&b[prefix_len..]))
+        })
     }
 }
 
@@ -112,5 +131,34 @@ impl InputMedia {
             dir_media: Vec::new(),
             other_media: Vec::new(),
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn len_sort() {
+        let mut d = InputMediaDir {
+            dir: "dir".into(),
+            dir_media: vec!["dir/2.m".into(), "dir/1.mkv".into()],
+            other_media: Vec::new(),
+        };
+        d.par_sort();
+        assert_eq!(d.dir_media[0].as_os_str(), "dir/2.m");
+        assert_eq!(d.dir_media[1].as_os_str(), "dir/1.mkv");
+    }
+
+    #[test]
+    fn name_sort() {
+        let mut d = InputMediaDir {
+            dir: "dir".into(),
+            dir_media: vec!["dir/2.mkv".into(), "dir/1.mkv".into()],
+            other_media: Vec::new(),
+        };
+        d.par_sort();
+        assert_eq!(d.dir_media[0].as_os_str(), "dir/1.mkv");
+        assert_eq!(d.dir_media[1].as_os_str(), "dir/2.mkv");
     }
 }
