@@ -209,22 +209,22 @@ jobs:
     needs: [cargo-publish-dry-run, windows-builds, macos-builds, linux-builds]
 
     permissions:
+      actions: read
       contents: write
 
     steps:
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: mux-media-*
-          path: artifacts
-          merge-multiple: false
-
-      - name: Archive each artifact
+      - name: Download zipped artifacts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          mkdir release
-          for dir in artifacts/*; do
-            name=$(basename "$dir")
-            (cd "$dir" && zip -r "../../release/${name}.zip" .)
-          done
+          set -euo pipefail
+          mkdir -p release
+          gh api --paginate "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" \
+            | jq -r '.artifacts[] | select(.name | startswith("mux-media-")) | "\(.id) \(.name)"' \
+            | while read -r id name; do
+                echo "Downloading $name..."
+                gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > "release/${name}.zip"
+              done
 
       - name: Set tag name
         run: |
