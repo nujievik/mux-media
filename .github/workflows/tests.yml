@@ -23,14 +23,14 @@ jobs:
       - name: Install MSYS2 and Dependencies
         uses: msys2/setup-msys2@v2
         with:
-          msystem: MINGW64
+          msystem: MSYS
           update: true
           path-type: inherit
           install: >-
             git
             make
             diffutils
-            yasm
+            nasm
 
       - name: Build & Install static FFmpeg
         shell: msys2 {0}
