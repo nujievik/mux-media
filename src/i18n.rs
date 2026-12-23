@@ -108,8 +108,6 @@ pub enum Msg {
     CollectedFilesSuccessfully,
     FilesCollectedSuccessfully,
 
-    ForMoreInformationTry,
-
     #[deprecated]
     WritingExternalFontsToTempFile,
     #[deprecated]
@@ -170,6 +168,9 @@ pub enum Msg {
     Warning,
     Debug,
     Trace,
+
+    ForMoreInformationTry,
+    PressEnterToExit,
 
     FailSaveConfig,
     FailUpdateLanguage,

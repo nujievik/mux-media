@@ -55,7 +55,7 @@ walkdir = "2"
 
 [target.'cfg(windows)'.dependencies]
 enable-ansi-support = "0.3.1"
-winapi = { version = "0.3", features = ["winnls"] }
+winapi = { version = "0.3", features = ["winnls", "wincon"] }
 
 [dev-dependencies]
 phf = { version = "0.13", features = ["macros"] }

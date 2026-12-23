@@ -83,8 +83,6 @@ impl_msg_as_str!(
     CollectedFilesSuccessfully => "Collected files successfully",
     FilesCollectedSuccessfully => "Files collected successfully",
 
-    ForMoreInformationTry => "For more information, try",
-
     WritingExternalFontsToTempFile => "writing external fonts to temp file",
     ExternalFontsSuccessfullyWritten => "external fonts successfully written",
     FailWriteExternalFonts => "fail write external fonts",
@@ -140,6 +138,9 @@ impl_msg_as_str!(
     Warning => "Warning",
     Debug => "Debug",
     Trace => "Trace",
+
+    ForMoreInformationTry => "For more information, try",
+    PressEnterToExit => "Press Enter to exit",
 
     FailSaveConfig => "fail save config",
     FailUpdateLanguage => "fail update language",

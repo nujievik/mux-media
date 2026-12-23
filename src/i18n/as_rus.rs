@@ -83,8 +83,6 @@ impl_msg_as_str!(
     CollectedFilesSuccessfully => "Файлы успешно собраны",
     FilesCollectedSuccessfully => "Файлы успешно собраны",
 
-    ForMoreInformationTry => "Для дополнительной информации попробуйте",
-
     WritingExternalFontsToTempFile => "запись внешних шрифтов во временный файл",
     ExternalFontsSuccessfullyWritten => "внешние шрифты успешно записаны",
     FailWriteExternalFonts => "ошибка записи внешних субтитров",
@@ -140,6 +138,9 @@ impl_msg_as_str!(
     Warning => "Предупреждение",
     Debug => "Отладка",
     Trace => "Отладка",
+
+    ForMoreInformationTry => "Для дополнительной информации попробуйте",
+    PressEnterToExit => "Нажмите Enter для закрытия окна",
 
     FailSaveConfig => "ошибка сохранения конфига",
     FailUpdateLanguage => "не удалось обновить язык",
