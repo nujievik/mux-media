@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [0.21.11] - 2026-12-23
+
+### Changed
+- Log expensive extracting subtitles without --verbose.
+- Sort files in input dir.
+
+
 ## [0.21.10] - 2026-12-13
 
 ### Added
