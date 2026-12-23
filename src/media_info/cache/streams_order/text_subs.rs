@@ -2,7 +2,7 @@ use super::retiming::subs::ty::SubType;
 use super::*;
 use crate::media_info::MarkMediaInfoStreams;
 use crate::{MediaInfo, Msg, Result};
-use log::{debug, warn};
+use log::{debug, info, warn};
 
 #[derive(Clone, Debug, Default)]
 pub struct TextSubs {
@@ -85,6 +85,12 @@ fn extract_streams(mi: &MediaInfo, item: &StreamsOrderItem) -> Result<Vec<Option
 
     let mut opaths = vec![None; streams.len()];
     let mut ocontexts: Vec<_> = (0..streams.len()).map(|_| None).collect();
+
+    info!(
+        "{} '{}'...",
+        Msg::ExtractingSubtitlesFrom,
+        mi.cfg.display(&item.key)
+    );
 
     for (i, stream) in streams.iter().enumerate() {
         let Some(ist) = ictx.stream(i) else {

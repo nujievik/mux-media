@@ -117,6 +117,7 @@ pub enum Msg {
     #[deprecated]
     FailWriteExternalFonts,
 
+    ExtractingSubtitlesFrom,
     ExtractingSubtitles,
     SuccessfullyExtractedSubtitles,
     FailExtractSubtitles,

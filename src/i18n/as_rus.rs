@@ -89,6 +89,7 @@ impl_msg_as_str!(
     ExternalFontsSuccessfullyWritten => "внешние шрифты успешно записаны",
     FailWriteExternalFonts => "ошибка записи внешних субтитров",
 
+    ExtractingSubtitlesFrom => "Извлечение субтитров из",
     ExtractingSubtitles => "извлечение субтитров",
     SuccessfullyExtractedSubtitles => "субтитры успешно извлечены",
     FailExtractSubtitles => "ошибка извлечения субтитров",
