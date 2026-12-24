@@ -108,6 +108,11 @@ pub enum Msg {
     CollectedFilesSuccessfully,
     FilesCollectedSuccessfully,
 
+    ProcessingFilesWithNameBegin,
+
+    OutputFileAlreadyExists,
+    SkippedMux,
+
     #[deprecated]
     WritingExternalFontsToTempFile,
     #[deprecated]
@@ -139,7 +144,7 @@ pub enum Msg {
     MuxingTo,
     MuxingFiles,
     SuccessfullyMuxed,
-    Media,
+    NumberOfSuccessfullyMuxedFiles,
     NotMuxedAny,
 
     MovingMuxedFile,
@@ -179,6 +184,7 @@ pub enum Msg {
 
     FailSaveConfig,
     FailUpdateLanguage,
+    #[deprecated]
     FileAlreadyExists,
     FileNotCached,
     #[deprecated]

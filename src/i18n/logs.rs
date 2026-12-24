@@ -3,16 +3,6 @@ use log::{debug, warn};
 use std::{ffi::OsStr, path::Path};
 
 #[inline(always)]
-pub(crate) fn warn_file_is_already_exists(cfg: &Config, path: &Path) {
-    warn!(
-        "{}. {} '{}'",
-        Msg::FileAlreadyExists,
-        Msg::Skipping,
-        cfg.display(path)
-    )
-}
-
-#[inline(always)]
 pub(crate) fn warn_no_ext_media(stem: &OsStr) {
     warn!(
         "{}. {} '{}'",

@@ -84,6 +84,11 @@ impl_msg_as_str!(
     CollectedFilesSuccessfully => "Collected files successfully",
     FilesCollectedSuccessfully => "Files collected successfully",
 
+    ProcessingFilesWithNameBegin => "Processing files with name begin",
+
+    OutputFileAlreadyExists => "output file already exists",
+    SkippedMux => "Skipped mux",
+
     WritingExternalFontsToTempFile => "writing external fonts to temp file",
     ExternalFontsSuccessfullyWritten => "external fonts successfully written",
     FailWriteExternalFonts => "fail write external fonts",
@@ -111,7 +116,7 @@ impl_msg_as_str!(
     MuxingTo => "Muxing to",
     MuxingFiles => "muxing files",
     SuccessfullyMuxed => "Successfully muxed",
-    Media => "media",
+    NumberOfSuccessfullyMuxedFiles => "Number of successfully muxed files",
     NotMuxedAny => "not muxed any",
 
     MovingMuxedFile => "Moving muxed file",

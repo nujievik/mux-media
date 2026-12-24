@@ -84,6 +84,11 @@ impl_msg_as_str!(
     CollectedFilesSuccessfully => "Файлы успешно собраны",
     FilesCollectedSuccessfully => "Файлы успешно собраны",
 
+    ProcessingFilesWithNameBegin => "Обработка файлов, имя которых начинается с",
+
+    OutputFileAlreadyExists => "целевой файл уже существует",
+    SkippedMux => "Муксирование пропущено",
+
     WritingExternalFontsToTempFile => "запись внешних шрифтов во временный файл",
     ExternalFontsSuccessfullyWritten => "внешние шрифты успешно записаны",
     FailWriteExternalFonts => "ошибка записи внешних субтитров",
@@ -111,7 +116,7 @@ impl_msg_as_str!(
     MuxingTo => "Муксирование в",
     MuxingFiles => "муксирование файлов",
     SuccessfullyMuxed => "Успешно смуксировано",
-    Media => "медиа",
+    NumberOfSuccessfullyMuxedFiles => "Количество успешно смуксированных файлов",
     NotMuxedAny => "медиа не смуксированы",
 
     MovingMuxedFile => "Перемещение смуксированного файла",

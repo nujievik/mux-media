@@ -56,7 +56,7 @@ pub fn run() -> Result<()> {
     result.map(|cnt| match cnt {
         0 => warn!("{}", Msg::NotMuxedAny),
         _ => {
-            info!("{} {} {}", Msg::SuccessfullyMuxed, cnt, Msg::Media);
+            info!("\n{}: {}", Msg::NumberOfSuccessfullyMuxedFiles, cnt);
             cfg.save_config_or_warn();
         }
     })
@@ -121,11 +121,22 @@ fn mux_current_files<'a>(
     mi: &mut MediaInfo<'a>,
     m: NewMediaGroupedByStem<'a>,
 ) -> Result<()> {
+    info!(
+        "{} '{}'...",
+        Msg::ProcessingFilesWithNameBegin,
+        Path::new(m.stem).display()
+    );
+
     let mut out = cfg.output.dir().join(&m.stem);
     out.add_extension("mkv");
 
     if out.exists() {
-        logs::warn_file_is_already_exists(mi.cfg, &out);
+        warn!(
+            "{} '{}'. {}",
+            Msg::OutputFileAlreadyExists,
+            cfg.display(&out),
+            Msg::SkippedMux
+        );
         return Ok(());
     }
 
