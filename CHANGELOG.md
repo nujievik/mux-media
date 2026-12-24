@@ -6,11 +6,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [0.21.12] - 2026-12-25
+
+### Added
+- Log count of successfully muxed media.
+- Windows: pause before exit on double-click launch.
+
+### Changed
+- Remove empty 'muxed' file on error.
+- Save config only if mux ok and count of muxed > 0.
+
+### Fixed
+- Calculate StreamsOrder src numbers.
+
+
 ## [0.21.11] - 2026-12-23
 
 ### Changed
 - Log expensive extracting subtitles without --verbose.
-- Sort files in input dir.
+- Sort files in input directory.
 
 
 ## [0.21.10] - 2026-12-13

@@ -12,6 +12,11 @@ archive for your system.
 2. Unpack it.
 3. Run the unpacked `mux-media` in a media directory.
 
+> [!NOTE]
+> * **Linux:** run `chmod +x mux-media` before the first run.
+> * **macOS:** run `xattr -d com.apple.quarantine mux-media`
+OR allow it to run in **System Settings → Privacy & Security**.
+
 
 ## Default Behaviour
 - Saves muxed files to the `muxed` subdirectory.
