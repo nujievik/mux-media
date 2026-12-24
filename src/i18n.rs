@@ -139,12 +139,17 @@ pub enum Msg {
     MuxingTo,
     MuxingFiles,
     SuccessfullyMuxed,
+    Media,
+    NotMuxedAny,
 
     MovingMuxedFile,
     ToInputDirectory,
     MuxedFile,
     SuccessfullyMovedTo,
     FailMoveMuxedFile,
+
+    RemovingEmptyFile,
+    FailRemoveEmptyFile,
 
     RemovingInputFonts,
     RemovingInputFile,

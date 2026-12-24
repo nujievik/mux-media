@@ -1,4 +1,5 @@
 impl_msg_as_str!(
+    // TODO: rename to as_english
     as_eng,
     HelpIOOptions => "I/O options",
     HelpInput => "Set input file OR directory with files",
@@ -110,12 +111,17 @@ impl_msg_as_str!(
     MuxingTo => "Muxing to",
     MuxingFiles => "muxing files",
     SuccessfullyMuxed => "Successfully muxed",
+    Media => "media",
+    NotMuxedAny => "not muxed any",
 
     MovingMuxedFile => "Moving muxed file",
     ToInputDirectory => "to input directory",
     MuxedFile => "Muxed file",
     SuccessfullyMovedTo => "successfully moved to",
     FailMoveMuxedFile => "fail move muxed file",
+
+    RemovingEmptyFile => "removing empty file",
+    FailRemoveEmptyFile => "fail remove empty file",
 
     RemovingInputFonts => "Removing input fonts",
     RemovingInputFile => "removing input file",

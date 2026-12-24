@@ -1,4 +1,5 @@
 impl_msg_as_str!(
+    // TODO: rename to as_russian
     as_rus,
     HelpIOOptions => "I/O опции",
     HelpInput => "Входной файл или директория с файлами",
@@ -110,12 +111,17 @@ impl_msg_as_str!(
     MuxingTo => "Муксирование в",
     MuxingFiles => "муксирование файлов",
     SuccessfullyMuxed => "Успешно смуксировано",
+    Media => "медиа",
+    NotMuxedAny => "медиа не смуксированы",
 
     MovingMuxedFile => "Перемещение смуксированного файла",
     ToInputDirectory => "в стартовую директорию",
     MuxedFile => "Смуксированный файл",
     SuccessfullyMovedTo => "успешно перемещён в",
     FailMoveMuxedFile => "ошибка перемещения смуксированного файла",
+
+    RemovingEmptyFile => "удаление пустого файла",
+    FailRemoveEmptyFile => "ошибка удаления пустого файла",
 
     RemovingInputFonts => "Удаление исходных шрифтов",
     RemovingInputFile => "удаление исходного файла",

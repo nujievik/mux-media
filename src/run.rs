@@ -16,6 +16,7 @@ use encoder::EncoderCopy;
 use log::{LevelFilter, debug, error, info, warn};
 use log_progress::LogProgress;
 use rayon::prelude::*;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::{fs, path::Path, sync::Mutex};
 
 /// Tries run muxing, taking settings from the arguments that this program was started with
@@ -49,10 +50,16 @@ pub fn run() -> Result<()> {
     cfg.try_finalize_init()?;
     init_ffmpeg(&cfg)?;
 
-    let result = cfg.mux();
+    let result = cfg.mux_with_count();
     cfg.output.remove_created_dirs();
-    cfg.save_config_or_warn();
-    result
+
+    result.map(|cnt| match cnt {
+        0 => warn!("{}", Msg::NotMuxedAny),
+        _ => {
+            info!("{} {} {}", Msg::SuccessfullyMuxed, cnt, Msg::Media);
+            cfg.save_config_or_warn();
+        }
+    })
 }
 
 fn init_ffmpeg(cfg: &Config) -> Result<()> {
@@ -75,18 +82,28 @@ impl Config {
     /// # Errors
     /// - **Only if** [`Config::exit_on_err`] is true.
     /// - Returns an error if one occurs during processing.
+    // TODO: replace with mux_with_count
     #[inline]
     pub fn mux(&self) -> Result<()> {
+        self.mux_with_count().map(|_| ())
+    }
+
+    /// Tries run muxing, returning a count of successfully muxed media files.
+    ///
+    /// # Errors
+    /// - **Only if** [`Config::exit_on_err`] is true.
+    /// - Returns an error if one occurs during processing.
+    pub fn mux_with_count(&self) -> Result<usize> {
+        let count = AtomicUsize::new(0);
         let it = Mutex::new(self.input.new_iter_media_grouped_by_stem());
 
         (0..self.jobs).into_par_iter().try_for_each(|j| {
             let mut mi = MediaInfo::new(self, j);
             loop {
-                let g = { it.lock().map_or(None, |mut it| it.next()) };
-                match g {
-                    Some(g) => mux_current_files(self, &mut mi, g)?,
-                    None => return Ok::<(), MuxError>(()),
-                }
+                let Some(media) = it.lock().ok().and_then(|mut it| it.next()) else {
+                    return Ok::<(), MuxError>(());
+                };
+                mux_current_files(self, &count, &mut mi, media)?;
                 mi.clear();
             }
         })?;
@@ -94,21 +111,13 @@ impl Config {
         remove_input_fonts(self);
         remove_input_empty_dirs(self);
 
-        Ok(())
+        Ok(count.load(Ordering::Relaxed))
     }
 }
 
-macro_rules! mux_current_files_res {
-    ($cfg:expr, $res:expr) => {
-        match $res {
-            Ok(()) => (),
-            Err(e) if $cfg.exit_on_err => return Err(e),
-            Err(e) => error!("{}", e),
-        }
-    };
-}
 fn mux_current_files<'a>(
     cfg: &'a Config,
+    count: &AtomicUsize,
     mi: &mut MediaInfo<'a>,
     m: NewMediaGroupedByStem<'a>,
 ) -> Result<()> {
@@ -122,15 +131,50 @@ fn mux_current_files<'a>(
 
     mi.set_cmn(MarkMediaInfoShortestFileStem, m.stem.into());
     mi.try_insert_many(m.files)?; // returns err on exit_on_err only
-    mux_current_files_res!(cfg, mi.try_finalize_init_streams());
+
+    if let Err(err) = mi.try_finalize_init_streams() {
+        if cfg.exit_on_err {
+            return Err(err);
+        } else {
+            error!("{}", err);
+        }
+    }
 
     if mi.cache.of_files.is_empty() {
         logs::warn_not_out_save_any(mi.cfg, &out);
         return Ok(());
     }
 
-    mux_current_files_res!(cfg, mi.mux_files(&out));
-    Ok(())
+    match mi.mux_files(&out) {
+        Ok(()) => {
+            count.update(Ordering::Relaxed, Ordering::Relaxed, |x| {
+                x.saturating_add(1)
+            });
+            Ok(())
+        }
+
+        Err(err) => {
+            if fs::metadata(&out).is_ok_and(|meta| meta.len() == 0) {
+                debug!("{} '{}'...", Msg::RemovingEmptyFile, cfg.display(&out));
+
+                if let Err(e) = fs::remove_file(&out) {
+                    warn!(
+                        "{} '{}': {}",
+                        Msg::FailRemoveEmptyFile,
+                        cfg.display(&out),
+                        e
+                    );
+                }
+            }
+
+            if cfg.exit_on_err {
+                Err(err)
+            } else {
+                error!("{}", err);
+                Ok(())
+            }
+        }
+    }
 }
 
 impl MediaInfo<'_> {

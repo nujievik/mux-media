@@ -23,7 +23,7 @@ macro_rules! test_mux_any {
                 "Should not exists '{}'",
                 expected.display()
             );
-            c.mux().unwrap();
+            assert_eq!(1, c.mux_with_count().unwrap());
             assert!(expected.exists(), "Should exists '{}'", expected.display());
         }
     };
