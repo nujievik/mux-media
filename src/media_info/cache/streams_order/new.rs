@@ -25,6 +25,7 @@ impl StreamsOrder {
     /// ```
     ///
     /// - Fails extract an media info.
+    /// - Not save any stream.
     ///
     /// # Logging
     ///
@@ -40,6 +41,10 @@ impl StreamsOrder {
         let mut sources = sources(mi);
         let (attach_filenames, sorted_src_stream_key) =
             try_sorted_src_stream_key(mi, &mut sources)?;
+
+        if sorted_src_stream_key.is_empty() {
+            return Err(err!("not save any stream"));
+        }
 
         Ok(StreamsOrder {
             items: sorted_into_items(sources, sorted_src_stream_key),

@@ -118,8 +118,13 @@ fn test_saved_streams() {
         let cfg = cfg(args);
         let mut mi = MediaInfo::new(&cfg, 0);
         mi.try_insert(data(f)).unwrap();
-        let xs = mi.try_get_cmn(MarkMediaInfoStreamsOrder).unwrap();
-        assert_eq!(len, xs.len());
+
+        let res = mi.try_get_cmn(MarkMediaInfoStreamsOrder);
+        if len == 0 {
+            res.unwrap_err();
+        } else {
+            assert_eq!(len, res.unwrap().len());
+        }
     })
 }
 
