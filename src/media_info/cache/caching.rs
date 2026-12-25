@@ -81,10 +81,12 @@ impl MediaInfo<'_> {
     }
 
     pub(crate) fn build_streams_order(&mut self) -> Result<StreamsOrder> {
-        StreamsOrder::new(self)?
+        let o = StreamsOrder::new(self)?
             .convert_subs_encodings(self)?
             .extract_ass_fonts_and_add_external_fonts(self)?
-            .retiming(self)
+            .retiming(self)?
+            .calculate_src_numbers();
+        Ok(o)
     }
 
     pub(crate) fn build_streams(&self, src: &Path) -> Result<Vec<Stream>> {

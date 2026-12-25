@@ -143,12 +143,8 @@ fn sorted_into_items(
     sorted_src_stream_key: Vec<(usize, usize, OrderSortKey)>,
 ) -> Vec<StreamsOrderItem> {
     let mut items: Vec<StreamsOrderItem> = Vec::with_capacity(sorted_src_stream_key.len());
-    let mut src_numbers = vec![Option::<usize>::None; sources.len()];
-    let mut src_num = 0usize;
 
     for (i_src, i_stream, sort_key) in sorted_src_stream_key {
-        let (num, is_first_entry) = num_is_first(i_src, &mut src_numbers, &mut src_num);
-
         items.push(StreamsOrderItem {
             ty: sort_key.ty,
             is_signs: sort_key.is_signs,
@@ -156,8 +152,8 @@ fn sorted_into_items(
             key_i_stream: i_stream,
             src: None,
             i_stream,
-            src_num: num,
-            is_first_entry,
+            src_num: 0,
+            is_first_entry: false,
             filename: sort_key.filename,
             lowercased_filename: sort_key.lowercased_filename,
             is_font_file: false,
@@ -177,9 +173,6 @@ fn retiming(mut order: StreamsOrder, mi: &mut MediaInfo) -> Result<StreamsOrder>
     };
 
     let mut items: Vec<StreamsOrderItem> = Vec::with_capacity(order.len());
-
-    let mut src_numbers = vec![Option::<usize>::None; order.len()];
-    let mut src_num = 0usize;
 
     for (i, mut item) in order.items.into_iter().enumerate() {
         if matches!(
@@ -204,10 +197,6 @@ fn retiming(mut order: StreamsOrder, mi: &mut MediaInfo) -> Result<StreamsOrder>
             }
         }
 
-        let (num, is_first) = num_is_first(i, &mut src_numbers, &mut src_num);
-        item.src_num = num;
-        item.is_first_entry = is_first;
-
         items.push(item)
     }
 
@@ -215,22 +204,6 @@ fn retiming(mut order: StreamsOrder, mi: &mut MediaInfo) -> Result<StreamsOrder>
     mi.chapters = Some(rtm.into_chapters_time_ranges());
 
     Ok(order)
-}
-
-fn num_is_first(
-    i_src: usize,
-    src_numbers: &mut Vec<Option<usize>>,
-    src_num: &mut usize,
-) -> (usize, bool) {
-    match src_numbers[i_src] {
-        Some(n) => (n, false),
-        None => {
-            let n = *src_num;
-            src_numbers[i_src] = Some(n);
-            *src_num += 1;
-            (n, true)
-        }
-    }
 }
 
 pub(crate) struct OrderSortKey {

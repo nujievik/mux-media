@@ -100,6 +100,7 @@ fn push_ass_fonts(
                     mi.cfg.display(&path),
                 );
                 item.src = Some(path);
+                item.i_stream = 0;
             }
             Ok(None) => debug!(
                 "{} '{}'. {}",
@@ -127,43 +128,30 @@ fn recalculate_items(
     internal_filenames_to_remove: FxHashSet<String>,
     add_fonts: Vec<(PathBuf, String)>,
 ) {
-    let mut not_attached_srcs_count = 0usize;
-    let mut max_old_src_num = 0usize;
-    let mut pos_first_attach = None;
+    let mut font_attachs: Vec<StreamsOrderItem> = Vec::new();
+    let mut other_attachs: Vec<StreamsOrderItem> = Vec::new();
 
-    for (i, item) in order.iter().enumerate() {
-        max_old_src_num = max_old_src_num.max(item.src_num);
-        if pos_first_attach.is_none() {
-            if item.ty.is_attached() {
-                pos_first_attach = Some(i);
-            } else if item.is_first_entry {
-                not_attached_srcs_count += 1;
-            }
-        }
-    }
-
-    let mut fonts: Vec<StreamsOrderItem> = Vec::new();
-    let mut tail: Vec<StreamsOrderItem> = Vec::new();
-
-    if let Some(i) = pos_first_attach {
-        for item in order.items.drain(i..) {
-            match item.ty {
-                StreamType::AttachedFont => {
-                    if !item
-                        .filename
-                        .as_ref()
-                        .is_some_and(|n| internal_filenames_to_remove.contains(n))
-                    {
-                        fonts.push(item);
-                    }
+    while let Some(item) = order.items.pop() {
+        match item.ty {
+            StreamType::AttachedFont => {
+                if !item
+                    .filename
+                    .as_ref()
+                    .is_some_and(|n| internal_filenames_to_remove.contains(n))
+                {
+                    font_attachs.push(item);
                 }
-                _ => tail.push(item),
+            }
+            ty if ty.is_attached() => other_attachs.push(item),
+            _ => {
+                order.push(item);
+                break;
             }
         }
     }
 
     for (key, filename) in add_fonts {
-        fonts.push(StreamsOrderItem {
+        font_attachs.push(StreamsOrderItem {
             ty: StreamType::AttachedFont,
             is_signs: false,
             key: key.into(),
@@ -178,30 +166,12 @@ fn recalculate_items(
         });
     }
 
-    fonts.sort_by(|a, b| a.lowercased_filename.cmp(&b.lowercased_filename));
+    font_attachs.sort_by(|a, b| a.lowercased_filename.cmp(&b.lowercased_filename));
 
-    // map old_src_num -> new_src_num
-    let mut old_to_new_src: Vec<Option<usize>> = vec![None; max_old_src_num + 1];
-    for i in 0..not_attached_srcs_count {
-        old_to_new_src[i] = Some(i);
+    for item in font_attachs {
+        order.items.push(item);
     }
-
-    let mut next_src_num = not_attached_srcs_count;
-
-    for mut item in fonts.into_iter().chain(tail.into_iter()) {
-        if item.src_num == usize::MAX {
-            // new extracted font (always unique)
-            item.src_num = next_src_num;
-            next_src_num += 1;
-        } else if let Some(mapped_num) = old_to_new_src[item.src_num] {
-            item.src_num = mapped_num;
-            item.is_first_entry = false;
-        } else {
-            old_to_new_src[item.src_num] = Some(next_src_num);
-            item.src_num = next_src_num;
-            item.is_first_entry = true;
-            next_src_num += 1;
-        }
+    for item in other_attachs {
         order.items.push(item);
     }
 }

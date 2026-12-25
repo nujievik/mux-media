@@ -1,3 +1,4 @@
+mod calculate_src_nums;
 mod fonts;
 mod new;
 mod retiming;

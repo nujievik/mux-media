@@ -32,26 +32,7 @@ impl StreamsOrder {
     /// - **Only if** config exit_on_err true.
     /// - Fails convert a subtitles.
     pub fn convert_subs_encodings(mut self, mi: &mut MediaInfo) -> Result<StreamsOrder> {
-        // all in old numbers
-        let mut num_adds = vec![None; self.len()];
-        let mut max_num_add = 0usize;
-        let mut max_num = 0usize;
-
         for item in self.items.iter_mut() {
-            let old_src_num = item.src_num;
-
-            match num_adds[old_src_num] {
-                Some(add) => item.src_num += add,
-                None if max_num >= old_src_num => (),
-                None => {
-                    max_num = old_src_num;
-                    if max_num_add > 0 {
-                        item.src_num += max_num_add;
-                        num_adds[old_src_num] = Some(max_num_add);
-                    }
-                }
-            }
-
             if !item.ty.is_subtitles() {
                 continue;
             }
@@ -60,12 +41,6 @@ impl StreamsOrder {
                 Ok(Some(converted_src)) => {
                     item.src = Some(converted_src);
                     item.i_stream = 0;
-                    if !item.is_first_entry {
-                        max_num_add += 1;
-                        item.src_num = max_num + max_num_add;
-                        item.is_first_entry = true;
-                        num_adds[old_src_num] = Some(max_num_add);
-                    }
                 }
                 Ok(None) => (),
                 Err(e) if mi.cfg.exit_on_err => return Err(e),

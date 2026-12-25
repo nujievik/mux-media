@@ -25,9 +25,11 @@ pub(crate) fn print_info(mut cfg: Config) -> Result<()> {
     print_external_fonts(&cfg);
 
     // unwrap safe: extract_ass_fonts_and_add_external_fonts never returns err if extract_fonts false
-    match StreamsOrder::new(&mut mi)
-        .map(|o| o.extract_ass_fonts_and_add_external_fonts(&mut mi).unwrap())
-    {
+    match StreamsOrder::new(&mut mi).map(|o| {
+        o.extract_ass_fonts_and_add_external_fonts(&mut mi)
+            .unwrap()
+            .calculate_src_numbers()
+    }) {
         Ok(o) => print_streams_order(&cfg, &o),
         Err(e) => error!("{e}"),
     }
