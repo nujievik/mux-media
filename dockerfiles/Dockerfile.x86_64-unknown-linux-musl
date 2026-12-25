@@ -1,17 +1,35 @@
-FROM alpine:3.23 AS builder
+FROM debian:13 AS builder
 
 ARG RUST_VERSION=1.98.1
 
 
-RUN apk add --no-cache \
-    build-base \
-    clang-dev \
-    coreutils \
+RUN apt-get update && apt-get install -y \
+    file \
+    build-essential \
     curl \
-    ca-certificates \
     git \
+    clang-22 \
+    lld-22 \
+    libclang-22-dev \
     nasm \
-    pkgconfig
+    pkg-config \
+    musl-tools \
+    musl-dev
+
+
+RUN cat > /usr/local/bin/clang-22-musl <<'EOF'
+#!/bin/sh
+
+exec clang-22 \
+    --target=x86_64-linux-musl \
+    -isystem /usr/include/x86_64-linux-musl \
+    -B/usr/lib/x86_64-linux-musl \
+    -L/usr/lib/x86_64-linux-musl \
+    -fuse-ld=lld-22 \
+    "$@"
+EOF
+
+RUN chmod +x /usr/local/bin/clang-22-musl
 
 
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
@@ -41,6 +59,7 @@ RUN ./configure \
     --arch=x86_64 \
     --cpu=x86-64 \
     --target-os=linux \
+    --cc=clang-22-musl \
     --enable-static \
     --disable-shared \
     --pkg-config-flags="--static" \
@@ -93,8 +112,12 @@ WORKDIR /mux-media
 COPY . .
 
 ENV FFMPEG_DIR=/ffmpeg_build
+ENV LIBCLANG_PATH=/usr/lib/llvm-22/lib
 
-ENV RUSTFLAGS="-C target-cpu=x86-64"
+ENV CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER=clang-22-musl
+ENV CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_RUSTFLAGS="-C target-cpu=x86-64"
+
+ENV CC_x86_64_unknown_linux_musl=clang-22-musl
 
 RUN cargo test \
     --tests \
