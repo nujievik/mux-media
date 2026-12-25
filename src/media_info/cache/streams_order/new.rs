@@ -38,16 +38,15 @@ impl StreamsOrder {
             return Err(err!("not found any cached media file"));
         }
 
-        let mut sources = sources(mi);
-        let (attach_filenames, sorted_src_stream_key) =
-            try_sorted_src_stream_key(mi, &mut sources)?;
+        let sources = sources(mi);
+        let (attach_filenames, sorted_src_stream_key) = try_sorted_src_stream_key(mi, &sources)?;
 
         if sorted_src_stream_key.is_empty() {
             return Err(err!("not save any stream"));
         }
 
         Ok(StreamsOrder {
-            items: sorted_into_items(sources, sorted_src_stream_key),
+            items: sorted_into_items(sorted_src_stream_key),
             attach_filenames,
             text_subs: Default::default(),
         })
@@ -71,15 +70,15 @@ fn sources(mi: &mut MediaInfo) -> Vec<ArcPathBuf> {
 
 fn try_sorted_src_stream_key(
     mi: &mut MediaInfo,
-    sources: &mut Vec<ArcPathBuf>,
-) -> Result<(FxHashSet<String>, Vec<(usize, usize, OrderSortKey)>)> {
+    sources: &[ArcPathBuf],
+) -> Result<(FxHashSet<String>, Vec<(ArcPathBuf, usize, OrderSortKey)>)> {
     let cfg = mi.cfg;
     let locale = cfg.locales.locale_streams();
 
-    let mut streams_to_sort: Vec<(usize, usize, OrderSortKey)> = Vec::new();
+    let mut streams_to_sort: Vec<(ArcPathBuf, usize, OrderSortKey)> = Vec::new();
     let mut attach_filenames: FxHashSet<String> = FxHashSet::default();
 
-    for (i_src, src) in sources.iter().enumerate() {
+    for src in sources {
         let streams = mi.try_take(MarkMediaInfoStreams, src)?;
         let path_configs = mi.path_configs(src);
 
@@ -127,7 +126,7 @@ fn try_sorted_src_stream_key(
                 lowercased_filename,
             );
 
-            streams_to_sort.push((i_src, stream.i, key))
+            streams_to_sort.push((src.clone(), stream.i, key))
         });
 
         mi.set(MarkMediaInfoStreams, src, streams);
@@ -139,28 +138,26 @@ fn try_sorted_src_stream_key(
 }
 
 fn sorted_into_items(
-    sources: Vec<ArcPathBuf>,
-    sorted_src_stream_key: Vec<(usize, usize, OrderSortKey)>,
+    sorted_src_stream_key: Vec<(ArcPathBuf, usize, OrderSortKey)>,
 ) -> Vec<StreamsOrderItem> {
-    let mut items: Vec<StreamsOrderItem> = Vec::with_capacity(sorted_src_stream_key.len());
-
-    for (i_src, i_stream, sort_key) in sorted_src_stream_key {
-        items.push(StreamsOrderItem {
-            ty: sort_key.ty,
-            is_signs: sort_key.is_signs,
-            key: sources[i_src].clone(),
-            key_i_stream: i_stream,
-            src: None,
-            i_stream,
-            src_num: 0,
-            is_first_entry: false,
-            filename: sort_key.filename,
-            lowercased_filename: sort_key.lowercased_filename,
-            is_font_file: false,
+    sorted_src_stream_key
+        .into_iter()
+        .map(|(key, key_i_stream, sort_key)| {
+            StreamsOrderItem {
+                ty: sort_key.ty,
+                is_signs: sort_key.is_signs,
+                key,
+                key_i_stream,
+                src: None,
+                i_stream: key_i_stream,
+                src_num: 0, // must be calculate
+                is_first_entry: false, // must be calculate
+                filename: sort_key.filename,
+                lowercased_filename: sort_key.lowercased_filename,
+                is_font_file: false,
+            }
         })
-    }
-
-    items
+        .collect()
 }
 
 fn retiming(mut order: StreamsOrder, mi: &mut MediaInfo) -> Result<StreamsOrder> {
