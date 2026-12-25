@@ -80,6 +80,7 @@ RUN ./configure \
     --disable-protocols \
     --disable-devices \
     --disable-filters \
+    --disable-iconv \
     --disable-sse3 \
     --disable-ssse3 \
     --disable-sse4 \
