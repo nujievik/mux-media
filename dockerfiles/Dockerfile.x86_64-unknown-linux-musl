@@ -1,35 +1,17 @@
-FROM debian:13 AS builder
+FROM alpine:3.23 AS builder
 
 ARG RUST_VERSION=1.98.1
 
 
-RUN apt-get update && apt-get install -y \
-    file \
-    build-essential \
+RUN apk add --no-cache \
+    build-base \
+    clang-dev \
+    coreutils \
     curl \
+    ca-certificates \
     git \
-    clang-22 \
-    lld-22 \
-    libclang-22-dev \
     nasm \
-    pkg-config \
-    musl-tools \
-    musl-dev
-
-
-RUN cat > /usr/local/bin/clang-22-musl <<'EOF'
-#!/bin/sh
-
-exec clang-22 \
-    --target=x86_64-linux-musl \
-    -isystem /usr/include/x86_64-linux-musl \
-    -B/usr/lib/x86_64-linux-musl \
-    -L/usr/lib/x86_64-linux-musl \
-    -fuse-ld=lld-22 \
-    "$@"
-EOF
-
-RUN chmod +x /usr/local/bin/clang-22-musl
+    pkgconfig
 
 
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
@@ -37,6 +19,7 @@ RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
         -y \
         --default-toolchain ${RUST_VERSION} \
         --profile minimal
+
 
 ENV PATH="/root/.cargo/bin:${PATH}"
 
@@ -58,11 +41,11 @@ RUN ./configure \
     --arch=x86_64 \
     --cpu=x86-64 \
     --target-os=linux \
-    --cc=clang-22-musl \
+    --enable-static \
+    --disable-shared \
     --pkg-config-flags="--static" \
-    --extra-cflags="-O2 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -static -flto -pipe" \
-    --extra-ldflags="-static -flto -fuse-ld=lld-22 -pipe" \
-    --enable-lto \
+    --extra-cflags="-O2 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0" \
+    --disable-debug \
     --disable-runtime-cpudetect \
     --disable-autodetect \
     --disable-programs \
@@ -91,8 +74,6 @@ RUN ./configure \
     --disable-avx512icl \
     --disable-aesni \
     --disable-clmul \
-    --disable-shared \
-    --enable-static \
     --enable-protocol=file \
     --enable-avcodec \
     --enable-avformat \
@@ -111,17 +92,9 @@ WORKDIR /mux-media
 
 COPY . .
 
-ENV CC=clang-22
-ENV CXX=clang++-22
-ENV AR=llvm-ar-22
-ENV NM=llvm-nm-22
-ENV RANLIB=llvm-ranlib-22
-
 ENV FFMPEG_DIR=/ffmpeg_build
-ENV LIBCLANG_PATH=/usr/lib/llvm-22/lib
 
-ENV CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER=clang-22-musl
-ENV CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_RUSTFLAGS="-C opt-level=2 -C target-cpu=x86-64 -C linker-plugin-lto"
+ENV RUSTFLAGS="-C target-cpu=x86-64"
 
 RUN cargo test \
     --tests \
