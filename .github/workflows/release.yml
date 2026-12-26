@@ -27,14 +27,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build & Test in Docker
-        run: docker build -f dockerfiles/Dockerfile.${{ matrix.target }} -t builder .
-
-      - name: Extract binary from Docker
+      - name: Build, Test & Extract in Podman
         run: |
-          docker create --name extractor builder
-          docker cp extractor:/mux-media/target/${{ matrix.target }}/release/mux-media ./mux-media
-          docker rm extractor
+          podman build \
+            -f dockerfiles/Dockerfile.${{ matrix.target }} \
+            --output type=local,dest=. \
+            .
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4

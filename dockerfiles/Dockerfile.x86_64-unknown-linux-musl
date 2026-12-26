@@ -125,3 +125,7 @@ RUN cargo test \
     --target x86_64-unknown-linux-musl \
     --release \
     --features ffmpeg-static
+
+
+FROM scratch AS export
+COPY --from=builder /mux-media/target/x86_64-unknown-linux-musl/release/mux-media /mux-media
