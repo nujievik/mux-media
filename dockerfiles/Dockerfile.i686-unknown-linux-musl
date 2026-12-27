@@ -67,6 +67,7 @@ RUN ./configure \
     --disable-shared \
     --pkg-config-flags="--static" \
     --extra-cflags="-O2 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0" \
+    --disable-debug \
     --disable-runtime-cpudetect \
     --disable-autodetect \
     --disable-programs \
