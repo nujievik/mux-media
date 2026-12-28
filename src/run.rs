@@ -127,7 +127,7 @@ fn mux_current_files<'a>(
         Path::new(m.stem).display()
     );
 
-    let mut out = cfg.output.dir().join(&m.stem);
+    let mut out = cfg.output.dir().join(m.stem);
     out.add_extension("mkv");
 
     if out.exists() {
@@ -336,16 +336,16 @@ fn overwrite(cfg: &Config, temp_muxed_file: &Path, order: &StreamsOrder) {
     };
     let dest = cfg.input.dir().join(dest_file_name);
 
-    if fs::rename(temp_muxed_file, &dest).is_err() {
-        if let Err(e) = fs::copy(temp_muxed_file, &dest) {
-            warn!(
-                "{} '{}': {}",
-                Msg::FailMoveMuxedFile,
-                cfg.display(temp_muxed_file),
-                e
-            );
-            return;
-        }
+    if fs::rename(temp_muxed_file, &dest).is_err()
+        && let Err(e) = fs::copy(temp_muxed_file, &dest)
+    {
+        warn!(
+            "{} '{}': {}",
+            Msg::FailMoveMuxedFile,
+            cfg.display(temp_muxed_file),
+            e
+        );
+        return;
     }
 
     info!(

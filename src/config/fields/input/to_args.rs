@@ -33,11 +33,11 @@ impl ToArgs for ConfigInput {
             w.write_all(b"\n")?;
         }
 
-        if let Some(pat) = &self.skip {
-            if !pat.raw.is_empty() {
-                to_args!(w, Skip)?;
-                to_args!(w, pat.raw.as_bytes(), @v)?;
-            }
+        if let Some(pat) = &self.skip
+            && !pat.raw.is_empty()
+        {
+            to_args!(w, Skip)?;
+            to_args!(w, pat.raw.as_bytes(), @v)?;
         }
 
         if self.depth != Self::DEPTH_DEFAULT {

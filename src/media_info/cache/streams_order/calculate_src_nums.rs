@@ -5,7 +5,7 @@ use std::collections::HashMap;
 impl StreamsOrder {
     pub(crate) fn calculate_src_numbers(mut self) -> Self {
         let mut src_numbers: FxHashMap<ArcPathBuf, usize> =
-            HashMap::with_capacity_and_hasher(self.items.len(), FxBuildHasher::default());
+            HashMap::with_capacity_and_hasher(self.items.len(), FxBuildHasher);
         let mut src_num = 0;
 
         for item in &mut self.items {

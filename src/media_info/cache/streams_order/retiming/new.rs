@@ -32,14 +32,14 @@ impl Retiming<'_, '_> {
         let mut i = 0usize;
 
         while i < len {
-            let src = match save_then_src(mi, &cache, &base, &base_dir, &cs[i]) {
+            let src = match save_then_src(mi, &cache, &base, base_dir, &cs[i]) {
                 Some(src) => src,
                 None => {
                     i += 1;
                     continue;
                 }
             };
-            let i_end_chp = i_end_chp(&mi.cfg, &cs, i);
+            let i_end_chp = i_end_chp(mi.cfg, &cs, i);
 
             let (start, start_offset, end, end_offset) =
                 try_times(mi, &src, i_base_stream, cs[i].start, cs[i_end_chp].end)?;
@@ -62,7 +62,7 @@ impl Retiming<'_, '_> {
 
         let mut rtm = Retiming {
             base_splits: Vec::with_capacity(parts.len()),
-            temp_dir: &mi.cfg.output.temp_dir(),
+            temp_dir: mi.cfg.output.temp_dir(),
             media_info: mi,
             job: mi.job,
             base,
@@ -183,10 +183,10 @@ impl ConfigRetiming {
             return true;
         }
 
-        if let Some(pat) = self.parts.pattern.as_ref() {
-            if chp.title.as_ref().is_some_and(|title| pat.is_match(title)) {
-                return !self.parts.inverse;
-            }
+        if let Some(pat) = self.parts.pattern.as_ref()
+            && chp.title.as_ref().is_some_and(|title| pat.is_match(title))
+        {
+            return !self.parts.inverse;
         }
 
         self.parts.inverse
@@ -221,8 +221,8 @@ fn save_then_src(
         return None;
     }
 
-    return match c.uid.as_ref() {
-        Some(u) => match find_external_segment(mi, cache, base_dir, &u) {
+    match c.uid.as_ref() {
+        Some(u) => match find_external_segment(mi, cache, base_dir, u) {
             Ok(p) => Some(p),
             Err(e) => {
                 warn!("{}. Skipping external segment", e);
@@ -230,7 +230,7 @@ fn save_then_src(
             }
         },
         None => Some(base.clone()),
-    };
+    }
 }
 
 fn try_chapters(
@@ -251,7 +251,7 @@ fn try_chapters(
                 start,
                 end,
                 uid: c.segment_uid.clone(),
-                title: c.display.get(0).map(|t| t.string.clone()),
+                title: c.display.first().map(|t| t.string.clone()),
             })
         };
 
@@ -275,9 +275,7 @@ fn try_chapters(
                     let src = find_external_segment(mi, cache, base_dir, u)?;
                     mi.try_get(MarkMediaInfoVideoAndAudioDurations, &src)?.max()
                 }
-                None => mi
-                    .try_get(MarkMediaInfoVideoAndAudioDurations, &base)?
-                    .max(),
+                None => mi.try_get(MarkMediaInfoVideoAndAudioDurations, base)?.max(),
             };
             push(c, c.time_start.into(), duration);
         }
@@ -313,7 +311,7 @@ fn try_base(
             chp.chapters
                 .iter()
                 .any(|c| c.segment_uid.is_some())
-                .then(|| i)
+                .then_some(i)
         }) {
             return Ok((m.key.clone(), m.i_stream, Some(i)));
         }
@@ -323,7 +321,7 @@ fn try_base(
         return Err(MuxError::new_ok());
     }
 
-    match order.get(0).filter(|m| m.ty.is_video()) {
+    match order.first().filter(|m| m.ty.is_video()) {
         Some(m) => Ok((m.key.clone(), m.i_stream, None)),
         None => Err(MuxError::new_ok()),
     }

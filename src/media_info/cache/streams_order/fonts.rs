@@ -231,7 +231,7 @@ impl ExtractAssFonts<'_> {
                 .cfg
                 .output
                 .temp_dir()
-                .join(format!("{}-{}", self.job, &fontname));
+                .join(format!("{}-{}", self.job, fontname));
 
             let file = match fs::OpenOptions::new()
                 .write(true)
@@ -360,7 +360,7 @@ fn try_some_fontname(font_name: FontName) -> Result<Option<String>> {
 }
 
 fn decode_font_line(writer: &mut BufWriter<File>, line_bytes: &[u8]) -> Result<()> {
-    let mut iter = line_bytes.into_iter();
+    let mut iter = line_bytes.iter();
 
     loop {
         let mut chunk = [0u8; 4];

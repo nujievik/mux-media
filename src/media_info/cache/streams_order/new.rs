@@ -107,12 +107,12 @@ fn try_sorted_src_stream_key(
             let is_signs = mi.is_signs(src, stream);
 
             let (i, defaults) = cfg.stream_value(MarkConfigDefaults, &path_configs, stream);
-            let default = defaults.get(&i, &lang);
+            let default = defaults.get(&i, lang);
             let (i, forceds) = cfg.stream_value(MarkConfigForceds, &path_configs, stream);
-            let forced = forceds.get(&i, &lang);
+            let forced = forceds.get(&i, lang);
 
             let (i, cfg_order) = cfg.stream_value(MarkConfigStreamsOrder, &path_configs, stream);
-            let cfg_value = cfg_order.get(&i, &lang);
+            let cfg_value = cfg_order.get(&i, lang);
 
             let key = OrderSortKey::new(
                 cfg_value,
@@ -150,7 +150,7 @@ fn sorted_into_items(
                 key_i_stream,
                 src: None,
                 i_stream: key_i_stream,
-                src_num: 0, // must be calculate
+                src_num: 0,            // must be calculate
                 is_first_entry: false, // must be calculate
                 filename: sort_key.filename,
                 lowercased_filename: sort_key.lowercased_filename,
@@ -265,7 +265,7 @@ impl PartialEq for OrderSortKey {
             && self.forced == other.forced
             && self.is_signs == other.is_signs
             && self.lang == other.lang
-            && &self.lowercased_filename == &other.lowercased_filename
+            && self.lowercased_filename == other.lowercased_filename
     }
 }
 impl Eq for OrderSortKey {}

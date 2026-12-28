@@ -14,6 +14,6 @@ impl CacheMatroska {
     }
 
     pub fn immut(&self, src: &Path) -> Option<&Matroska> {
-        self.0.get(src).map_or(None, |v| v.as_ref())
+        self.0.get(src).and_then(|v| v.as_ref())
     }
 }

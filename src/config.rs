@@ -158,10 +158,10 @@ impl Config {
     {
         let path = path.as_ref();
 
-        if let InputMedia::Dir(d) = self.input.media.deref() {
-            if let Ok(relative_path) = path.strip_prefix(&d.dir) {
-                return relative_path.display();
-            }
+        if let InputMedia::Dir(d) = self.input.media.deref()
+            && let Ok(relative_path) = path.strip_prefix(&d.dir)
+        {
+            return relative_path.display();
         }
 
         crate::display(path)

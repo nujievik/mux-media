@@ -184,10 +184,10 @@ fn new_ost_metadata<'a>(
         meta.set("language", stream.lang.as_str());
     }
 
-    if let Some(title) = stream.title.as_ref() {
-        if title.is_user() || !stream.ty.is_attached() {
-            meta.set("title", &*title);
-        }
+    if let Some(title) = stream.title.as_ref()
+        && (title.is_user() || !stream.ty.is_attached())
+    {
+        meta.set("title", title);
     }
 
     if let Some(s) = stream.filename.as_ref() {
@@ -261,7 +261,7 @@ fn set_ost_dispositions(
                 && lang_default_audio.is_none()
                 && stream.ty.is_audio()
             {
-                let is_locale = &*stream.lang == &Lang::Code(mi.cfg.locales.locale_streams());
+                let is_locale = *stream.lang == Lang::Code(mi.cfg.locales.locale_streams());
                 *lang_default_audio = Some((is_locale, (*stream.lang).clone()));
             }
 

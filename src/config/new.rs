@@ -67,7 +67,7 @@ impl Config {
                 })
                 .unwrap_or_else(|| Config::txt_path("."));
 
-            if let Some(args) = try_read_txt_args(&input_txt).ok() {
+            if let Ok(args) = try_read_txt_args(&input_txt) {
                 let c = Config::try_parse_from(args)?;
                 Ok(Some(c))
             } else {

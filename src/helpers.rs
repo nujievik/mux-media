@@ -53,7 +53,7 @@ where
 {
     #[cfg(unix)]
     {
-        return path.into();
+        path.into()
     }
 
     #[cfg(windows)]

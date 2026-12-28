@@ -58,7 +58,7 @@ impl Extension {
 fn from_bytes(bytes: &[u8]) -> Option<Extension> {
     let len = bytes.len();
 
-    if !matches!(len, 2 | 3 | 4 | 5 | 6) {
+    if !matches!(len, 2..=6) {
         return None;
     }
 

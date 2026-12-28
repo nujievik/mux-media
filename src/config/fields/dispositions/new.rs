@@ -31,12 +31,12 @@ impl FromStr for ConfigDispositions {
             }
         }
 
-        return Ok(Self {
+        Ok(Self {
             idxs: some_if_unempty!(idxs),
             langs: some_if_unempty!(langs),
             ranges: some_if_unempty!(ranges),
             ..Default::default()
-        });
+        })
     }
 }
 

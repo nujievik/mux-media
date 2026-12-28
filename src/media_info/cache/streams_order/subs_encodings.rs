@@ -61,7 +61,7 @@ fn convert_item(
     let path_configs = mi.path_configs(&item.key);
     let stream = &mi.try_get(MarkMediaInfoStreams, &item.key)?[item.key_i_stream];
 
-    let (i, encodings) = cfg.stream_value(MarkConfigSubsEncodings, &path_configs, &stream);
+    let (i, encodings) = cfg.stream_value(MarkConfigSubsEncodings, &path_configs, stream);
     let enc = encodings.get(&i, &stream.lang);
 
     match enc {

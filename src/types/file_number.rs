@@ -159,7 +159,7 @@ impl From<&[u8]> for FileNumber {
 
         let mut start = None;
 
-        for (i, byte) in bytes.into_iter().enumerate() {
+        for (i, byte) in bytes.iter().enumerate() {
             match (byte.is_ascii_digit(), start) {
                 (true, None) => start = Some(i),
                 (false, Some(st)) => {

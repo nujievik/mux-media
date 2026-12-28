@@ -62,5 +62,5 @@ where
     if num.is_negative() {
         w.write_all(b"-")?;
     }
-    w.write_all((num.abs() as usize).format_into(buf).as_bytes())
+    w.write_all((num.unsigned_abs() as usize).format_into(buf).as_bytes())
 }

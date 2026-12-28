@@ -26,7 +26,7 @@ pub(crate) fn print_info(mut cfg: Config) -> Result<()> {
 
     // unwrap safe: extract_ass_fonts_and_add_external_fonts never returns err if extract_fonts false
     match StreamsOrder::new(&mut mi).map(|o| {
-        o.extract_ass_fonts_and_add_external_fonts(&mut mi)
+        o.extract_ass_fonts_and_add_external_fonts(&mi)
             .unwrap()
             .calculate_src_numbers()
     }) {
@@ -47,7 +47,7 @@ fn print_already_cached_streams(mi: &MediaInfo<'_>, media: &[&ArcPathBuf]) {
         if is_first {
             is_first = false;
         } else {
-            print!("\n");
+            println!();
         };
         println!("{}", mi.cfg.display(src));
 

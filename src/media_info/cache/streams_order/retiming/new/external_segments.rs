@@ -57,14 +57,11 @@ pub(super) fn find_external_segment(
             .par_bridge()
             .filter(|p| Extension::from_path(p).is_some_and(|ext| ext.is_matroska()))
             .filter_map(|m| {
-                if let Some(u) = match cache.immut(&m) {
+                match cache.immut(m) {
                     Some(mat) => mat.info.uid.clone(),
-                    None => matroska::open(&m).ok().map_or(None, |mat| mat.info.uid),
-                } {
-                    Some((u.into(), m.into()))
-                } else {
-                    None
+                    None => matroska::open(m).ok().and_then(|mat| mat.info.uid),
                 }
+                .map(|u| (u.into(), m.into()))
             })
             .collect();
 

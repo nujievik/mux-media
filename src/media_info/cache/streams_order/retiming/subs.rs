@@ -115,20 +115,17 @@ fn merge(dest: &Destination, splits: &[PathBuf]) -> Result<()> {
             let mut buf_section_mark: Option<Vec<u8>> = None;
 
             while let Some(l) = first_split_lines.next() {
-                match &l {
-                    AssLine::SectionMark(mark) => {
-                        let bytes = mark.as_bytes();
+                if let AssLine::SectionMark(mark) = &l {
+                    let bytes = mark.as_bytes();
 
-                        if is_written_events_mark {
-                            buf_section_mark = Some(bytes.into());
-                            break;
-                        }
-
-                        if bytes == b"[Events]" {
-                            is_written_events_mark = true;
-                        }
+                    if is_written_events_mark {
+                        buf_section_mark = Some(bytes.into());
+                        break;
                     }
-                    _ => (),
+
+                    if bytes == b"[Events]" {
+                        is_written_events_mark = true;
+                    }
                 };
                 writer.write_all(l.as_bytes())?;
                 writer.write_all(b"\n")?;

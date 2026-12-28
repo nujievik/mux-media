@@ -5,7 +5,7 @@ impl Lang {
     pub fn as_str(&self) -> &str {
         match self {
             Lang::Code(code) => code.as_ref(),
-            Lang::Other(s) => &s,
+            Lang::Other(s) => s,
         }
     }
 }

@@ -40,7 +40,7 @@ impl Default for ConfigAutoFlags {
 }
 impl IsDefault for ConfigAutoFlags {
     fn is_default(&self) -> bool {
-        matches!(self.no_auto, false)
+        !self.no_auto
             && matches!(self.defaults, Value::Auto(true))
             && matches!(self.forceds, Value::Auto(true))
             && matches!(self.titles, Value::Auto(true))

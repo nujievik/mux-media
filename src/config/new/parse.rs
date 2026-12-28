@@ -129,7 +129,7 @@ impl FromArgMatches for Config {
     fn from_arg_matches_mut(m: &mut ArgMatches) -> Result<Self, Error> {
         let locale = locale(m);
 
-        printable_args(&m)?;
+        printable_args(m)?;
         let mut cfg = cfg(m, locale)?;
 
         if m.contains_id(undashed!(Target)) {
@@ -161,7 +161,7 @@ impl FromArgMatches for Config {
                 clean_meta: flag!(m, CleanMeta),
 
                 streams: streams!(m, Streams, NoStreams),
-                chapters: get_chapters(m).unwrap_or_else(|| ConfigChapters::default()),
+                chapters: get_chapters(m).unwrap_or_default(),
                 order: rm_or!(m, Order, ConfigStreamsOrder, ConfigStreamsOrder::default),
                 defaults: dispositions!(m, Defaults, MaxDefaults),
                 forceds: dispositions!(m, Forceds, MaxForceds),
@@ -198,7 +198,7 @@ impl FromArgMatches for Config {
 
         fn locale(m: &ArgMatches) -> ConfigLocales {
             let (locale, locale_log) = update_log_language(m);
-            let locale = locale.unwrap_or_else(|| Msg::lang());
+            let locale = locale.unwrap_or_else(Msg::lang);
             let locale_streams = m.get_one::<LangCode>(undashed!(LocaleStreams)).copied();
 
             ConfigLocales {
@@ -271,7 +271,7 @@ impl FromArgMatches for Config {
             }
 
             let matches = cmd
-                .get_or_insert_with(|| ConfigTarget::command())
+                .get_or_insert_with(ConfigTarget::command)
                 .clone()
                 .try_get_matches_from(t_args)?;
             _owned_m = Some(matches);
@@ -430,7 +430,7 @@ pub(super) fn printable_args(m: &ArgMatches) -> Result<(), Error> {
 
     arg(m, CliArg::Help, || {
         let mut cmd = Config::command();
-        if let Err(_) = cmd.print_help() {
+        if cmd.print_help().is_err() {
             println!("{}", cmd.render_help());
         }
     })?;
@@ -468,14 +468,14 @@ fn update_input_files(m: &mut ArgMatches, i: &mut ConfigInput) -> Result<(), Err
 
     while let Some(p) = paths.next() {
         match (p.ext, &mut i.media) {
-            (None, User(InputMedia::Dir(d))) if &d.dir != &p.path => {
+            (None, User(InputMedia::Dir(d))) if d.dir != p.path => {
                 return Err(err!("must be only 1 input directory").into());
             }
             (None, User(InputMedia::Dir(_))) => continue,
             (None, User(InputMedia::Files(_))) => return err_exclusive(),
             (None, media) => *media = User(InputMedia::new_dir(p.path)),
 
-            (Some(ext), _) if ext.is_font() => i.fonts.push(p.path.into()),
+            (Some(ext), _) if ext.is_font() => i.fonts.push(p.path),
 
             (Some(_), User(InputMedia::Dir(_))) => return err_exclusive(),
             (Some(_), User(InputMedia::Files(xs))) => xs.push(p.path.into()),

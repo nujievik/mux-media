@@ -76,7 +76,7 @@ impl Retiming<'_, '_> {
             for i_chp in p.i_start_chp..=p.i_end_chp {
                 let chp = &self.chapters[i_chp];
 
-                if &self.chapters[p.i_start_chp].uid != &chp.uid {
+                if self.chapters[p.i_start_chp].uid != chp.uid {
                     continue;
                 }
 

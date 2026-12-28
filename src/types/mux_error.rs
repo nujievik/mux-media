@@ -72,10 +72,10 @@ impl MuxError {
 
     /// Prints formatted and colored error to stdout or stderr according to its error kind.
     pub fn print(&self) {
-        if let MuxError::Parse(MuxErrorParse::Config(e)) = self {
-            if let Ok(()) = e.print() {
-                return;
-            }
+        if let MuxError::Parse(MuxErrorParse::Config(e)) = self
+            && let Ok(()) = e.print()
+        {
+            return;
         }
 
         if self.use_stderr() {

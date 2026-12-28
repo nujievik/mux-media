@@ -167,7 +167,7 @@ fn init_range_and_file_number<'a>(
     stems: &[Option<&'a OsStr>],
 ) -> Option<(&'a RangeUsizeInclusive, FileNumber<'a>)> {
     let range = input.range.as_ref()?;
-    let stem = match stems.into_iter().skip(1).find_map(|&x| x) {
+    let stem = match stems.iter().skip(1).find_map(|&x| x) {
         Some(stem) => stem,
         None => OsStr::new(""),
     };
@@ -209,7 +209,7 @@ impl<'a> FileNumber<'a> {
 
         let mut start = None;
 
-        for (i, byte) in file_stem_bytes.into_iter().enumerate() {
+        for (i, byte) in file_stem_bytes.iter().enumerate() {
             match (byte.is_ascii_digit(), start) {
                 (true, None) => start = Some(i),
                 (false, Some(st)) => {

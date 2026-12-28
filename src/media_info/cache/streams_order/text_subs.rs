@@ -50,9 +50,7 @@ impl<'a> TextSubs {
     }
 
     fn get(&'a self, item: &'a StreamsOrderItem) -> Option<&'a Path> {
-        self.streams_of_sources[item.src_num][item.i_stream]
-            .as_ref()
-            .map(|p| p.as_path())
+        self.streams_of_sources[item.src_num][item.i_stream].as_deref()
     }
 }
 

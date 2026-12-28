@@ -18,10 +18,10 @@ impl Config {
 
         let txt = Config::txt_path(self.input.dir());
 
-        if let Some(dir) = txt.parent() {
-            if !dir.exists() {
-                fs::create_dir(dir)?;
-            }
+        if let Some(dir) = txt.parent()
+            && !dir.exists()
+        {
+            fs::create_dir(dir)?;
         }
 
         self.write_to_file(&txt)?;

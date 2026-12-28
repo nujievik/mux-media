@@ -145,10 +145,7 @@ fn build_streams(src: &Path) -> Result<Vec<Stream>> {
 
     let streams = ictx.streams().map(|stream| {
         let meta = stream.metadata();
-        let lang = meta
-            .get("language")
-            .map(|v| Lang::new(v))
-            .unwrap_or_default();
+        let lang = meta.get("language").map(Lang::new).unwrap_or_default();
         let title = meta.get("title").map(|v| Value::Auto(v.to_owned()));
         let filename = meta.get("filename").map(|s| s.to_owned());
 

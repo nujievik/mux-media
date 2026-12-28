@@ -151,7 +151,7 @@ fn try_split(
 
     let is_positive = offset_ts.is_positive();
     let offset = offset_ts.rescale(ist_time_base, MILLISECOND_TIME_BASE);
-    let offset = Time::from_millis(offset.abs() as u64);
+    let offset = Time::from_millis(offset.unsigned_abs());
 
     Ok(SignedTime::new(is_positive, offset))
 }

@@ -30,7 +30,7 @@ impl LangCode {
             .ok()
             .or_else(|| env::var("LANG").ok())
             .or_else(|| env::var("LC_MESSAGES").ok())
-            .or_else(|| get_system_locale_fallback())?;
+            .or_else(get_system_locale_fallback)?;
 
         return get_code(&locale);
 

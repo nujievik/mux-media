@@ -17,7 +17,7 @@ impl Target {
     {
         let os = os.as_ref();
 
-        if let Some(t) = os.to_str().and_then(|s| get_from_str(s)) {
+        if let Some(t) = os.to_str().and_then(get_from_str) {
             return Ok(t);
         }
 

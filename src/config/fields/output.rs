@@ -42,11 +42,11 @@ impl ConfigOutput {
         }
 
         for dir in dirs.iter().rev() {
-            if let Err(err) = fs::create_dir(dir) {
-                if !dir.exists() {
-                    remove_created_dir_chain(&self.temp_dir, dirs.len());
-                    return Err(err.into());
-                }
+            if let Err(err) = fs::create_dir(dir)
+                && !dir.exists()
+            {
+                remove_created_dir_chain(&self.temp_dir, dirs.len());
+                return Err(err.into());
             }
         }
 

@@ -47,10 +47,10 @@ fn try_finalize_init_streams_src<'a>(
     let mut streams = cache.streams.try_take().unwrap();
 
     for stream in streams.iter_mut() {
-        if let Some(n) = get_title(cfg, &shortest_stem, src, cache, &path_configs, stream) {
+        if let Some(n) = get_title(cfg, shortest_stem, src, cache, path_configs, stream) {
             stream.title = Some(n);
         }
-        if let Some(l) = get_lang(cfg, &shortest_stem, src, cache, &path_configs, stream) {
+        if let Some(l) = get_lang(cfg, shortest_stem, src, cache, path_configs, stream) {
             stream.lang = l;
         }
     }
@@ -78,7 +78,7 @@ fn get_title<'a>(
     }
 
     let path_tail = cache.caching_path_tail(src, shortest_stem);
-    let trimmed = path_tail.trim_matches(&['.', ' ']);
+    let trimmed = path_tail.trim_matches(['.', ' ']);
     if trimmed.len() > 2 {
         return Some(Value::Auto(trimmed.to_owned()));
     }
