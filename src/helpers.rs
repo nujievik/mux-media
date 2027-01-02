@@ -163,10 +163,9 @@ where
 }
 
 pub(crate) fn parse_inverse_str(s: &str) -> (bool, &str) {
-    if s.starts_with('!') {
-        (true, &s[1..])
-    } else {
-        (false, s)
+    match s.strip_prefix('!') {
+        Some(stripped) => (true, stripped),
+        None => (false, s),
     }
 }
 

@@ -133,10 +133,6 @@ impl Msg {
 
     #[inline]
     pub(crate) fn is_supported_lang(lang: LangCode) -> bool {
-        match lang {
-            LangCode::Eng => true,
-            LangCode::Rus => true,
-            _ => false,
-        }
+        matches!(lang, LangCode::Eng | LangCode::Rus)
     }
 }

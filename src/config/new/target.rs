@@ -11,7 +11,7 @@ pub enum Target {
 
 impl Target {
     /// Tries parse [`Target`] from an os string.
-    pub fn parse_os<OS: AsRef<OsStr>>(os: &OS) -> Result<Target>
+    pub fn parse_os<OS>(os: &OS) -> Result<Target>
     where
         OS: AsRef<OsStr> + ?Sized,
     {

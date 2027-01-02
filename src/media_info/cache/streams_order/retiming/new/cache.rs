@@ -6,7 +6,7 @@ pub struct CacheMatroska(FxHashMap<ArcPathBuf, Option<Matroska>>);
 
 impl CacheMatroska {
     pub fn get(&mut self, src: &ArcPathBuf) -> Option<&Matroska> {
-        if self.0.get(src).is_none() {
+        if !self.0.contains_key(src) {
             let v = matroska::open(src).ok();
             self.0.insert(src.clone(), v);
         }

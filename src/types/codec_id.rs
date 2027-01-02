@@ -14,10 +14,6 @@ impl Default for CodecId {
 
 impl CodecId {
     pub(crate) fn is_font(self) -> bool {
-        match self.0 {
-            Id::TTF => true,
-            Id::OTF => true,
-            _ => false,
-        }
+        matches!(self.0, Id::TTF | Id::OTF)
     }
 }

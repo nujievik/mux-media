@@ -158,14 +158,12 @@ fn try_times(
 
             opened.send_packet(&packet)?;
 
-            loop {
-                let mut frame = ffmpeg::util::frame::Video::empty();
-                match opened.receive_frame(&mut frame) {
-                    Ok(_) => return Ok(ts_to_time(frame.pts().unwrap_or(0), ist_time_base)),
-                    Err(ffmpeg::Error::Other { errno: 11 }) => break,
-                    Err(ffmpeg::Error::Eof) => break,
-                    Err(e) => return Err(e.into()),
-                }
+            let mut frame = ffmpeg::util::frame::Video::empty();
+            match opened.receive_frame(&mut frame) {
+                Ok(_) => return Ok(ts_to_time(frame.pts().unwrap_or(0), ist_time_base)),
+                Err(ffmpeg::Error::Other { errno: 11 }) => (),
+                Err(ffmpeg::Error::Eof) => (),
+                Err(e) => return Err(e.into()),
             }
         }
 
@@ -193,7 +191,7 @@ impl ConfigRetiming {
     }
 }
 
-fn i_end_chp(cfg: &Config, cs: &Vec<RetimingChapter>, mut i: usize) -> usize {
+fn i_end_chp(cfg: &Config, cs: &[RetimingChapter], mut i: usize) -> usize {
     let uid = &cs[i].uid;
     for j in (i + 1)..cs.len() {
         let eq_uid = uid == &cs[j].uid;

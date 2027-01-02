@@ -242,7 +242,7 @@ impl MediaInfo<'_> {
 fn add_chapters(
     mi: &mut MediaInfo,
     order: &StreamsOrder,
-    icontexts: &Vec<Option<format::context::Input>>,
+    icontexts: &[Option<format::context::Input>],
     octx: &mut format::context::Output,
 ) {
     let cfg = mi.cfg;

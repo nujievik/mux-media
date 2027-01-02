@@ -10,6 +10,7 @@ use std::ffi::OsStr;
 /// # Limits
 /// Correct works with standard path length only (255 ascii-digits max). In other cases,
 /// processes first 255 ascii-digits only.
+// TODO: remove it
 #[derive(Clone)]
 pub struct FileNumber {
     // ranges stores input (start, end) values, not digits_buf

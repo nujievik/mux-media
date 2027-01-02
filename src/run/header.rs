@@ -120,7 +120,7 @@ pub(super) fn write_header(
 
 fn push_err_warn<'a>(
     mi: &MediaInfo,
-    idx_map: &mut Vec<Vec<Option<usize>>>,
+    idx_map: &mut [Vec<Option<usize>>],
     ord: &StreamsOrderItem,
     res: Result<ffmpeg::StreamMut<'a>>,
     warn_message: &str,
